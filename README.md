@@ -40,10 +40,10 @@ El chat usa Claude (la IA de Anthropic). Tu clave de la IA se guarda en Supabase
    nombre `ANTHROPIC_API_KEY`, valor = tu clave.
 3. **Crea la función**: *Edge Functions* → *Deploy a new function* → *Via Editor* → nombre **`coach`** →
    pega el contenido de [`supabase/functions/coach/index.ts`](supabase/functions/coach/index.ts) → *Deploy*.
-4. Asegúrate de haber ejecutado el `schema.sql` actualizado (crea la tabla `coach_usage`).
+4. Ejecuta `supabase/ai-limits.sql` (planes y límite de uso del coach por usuaria).
 
-**Gasto controlado**: máximo 30 preguntas por persona y día (se cambia en `DAILY_LIMIT`).
-Cada pregunta cuesta aproximadamente 1-2 céntimos de dólar.
+**Gasto controlado**: cada plan tiene un presupuesto mensual de coach y un máximo de preguntas al día
+(tabla `plans`). La app enseña a cada usuaria su "energía del coach". Plan de acción completo en [ROADMAP.md](ROADMAP.md).
 
 ## Amigas 👯‍♀️
 

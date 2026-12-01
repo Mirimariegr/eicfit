@@ -3,7 +3,19 @@
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 
-const DAILY_LIMIT = 30;          // preguntas por persona y día (control de gasto)
+// Modelo del coach. Se puede cambiar sin tocar código con el secreto COACH_MODEL
+// (por ejemplo "claude-haiku-5-5", mucho más barato).
+const MODEL = Deno.env.get("COACH_MODEL") || "claude-opus-5-5";
+// Precio en dólares por millón de tokens [entrada, salida], para calcular el gasto real de cada respuesta.
+const PRICES: Record<string, [number, number]> = {
+  "claude-opus-5-5": [4, 20],
+  "claude-sonnet-5-5": [2, 10],
+  "claude-haiku-5-5": [0.10, 0.50],
+  "claude-opus-4-8": [5, 25],
+  "claude-sonnet-5": [2, 10],
+};
+// Solo estos modelos aceptan el "fallback" automático si el modelo declina una pregunta.
+const SUPPORTS_FALLBACK = ["claude-opus-5-5", "claude-sonnet-5-5"];
 const MAX_MESSAGES = 20;         // historial que se envía
 const MAX_CHARS = 2000;          // por mensaje
 
@@ -29,6 +41,11 @@ Reglas de seguridad:
 
 Recibirás un bloque con el contexto de la usuaria (su plan, sus ejercicios, su fase o energía). Úsalo para personalizar la respuesta, pero no lo repitas entero.`;
 
+type AiStatus = {
+  plan: string; plan_name: string; trial_ends_at: string; premium_until: string | null;
+  used_usd: number; limit_usd: number; messages_today: number; daily_messages: number;
+};
+
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -50,11 +67,18 @@ Deno.serve(async (req) => {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return json({ error: "unauthorized" }, 401);
 
-  // 2) Límite diario
-  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-  const { count } = await supabase.from("coach_usage").select("id", { count: "exact", head: true })
-    .eq("user_id", user.id).gte("created_at", since);
-  if ((count ?? 0) >= DAILY_LIMIT) return json({ error: "daily_limit" }, 429);
+  // Cliente con permisos de servidor: es el ÚNICO que puede apuntar el gasto de IA.
+  const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+  // 2) Plan y límites de la usuaria
+  let { data: st } = await supabase.rpc("my_ai_status").maybeSingle<AiStatus>();
+  if (!st) {
+    await admin.from("user_plans").insert({ user_id: user.id }); // por si se registró antes de crear los planes
+    ({ data: st } = await supabase.rpc("my_ai_status").maybeSingle<AiStatus>());
+  }
+  if (!st) return json({ error: "config" }, 500);
+  if (Number(st.used_usd) >= Number(st.limit_usd)) return json({ error: "monthly_limit", status: st }, 429);
+  if (st.messages_today >= st.daily_messages) return json({ error: "daily_limit", status: st }, 429);
 
   // 3) Validar lo que manda la app
   let body: { messages?: unknown; context?: unknown };
@@ -72,11 +96,12 @@ Deno.serve(async (req) => {
   // 4) Preguntar a Claude
   try {
     const response = await anthropic.beta.messages.create({
-      model: "claude-opus-5-5",
+      model: MODEL,
       max_tokens: 4000, // respuestas deliberadamente cortas (ver SYSTEM)
       output_config: { effort: "low" }, // chat: rápido y suficiente
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default", // si el modelo declina, otro modelo continúa
+      ...(SUPPORTS_FALLBACK.includes(MODEL)
+        ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } // si el modelo declina, otro continúa
+        : {}),
       system: [
         { type: "text", text: SYSTEM },
         ...(context ? [{ type: "text" as const, text: `Contexto de la usuaria:\n${context}` }] : []),
@@ -84,15 +109,22 @@ Deno.serve(async (req) => {
       messages,
     });
 
-    await supabase.from("coach_usage").insert({ user_id: user.id });
+    // 5) Apuntar el gasto real de esta respuesta
+    const u = response.usage;
+    const inTok = (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0);
+    const outTok = u.output_tokens ?? 0;
+    const [pin, pout] = PRICES[response.model] ?? PRICES[MODEL] ?? [4, 20];
+    const cost = (inTok * pin + outTok * pout) / 1_000_000;
+    await admin.from("ai_usage").insert({ user_id: user.id, model: response.model, input_tokens: inTok, output_tokens: outTok, cost_usd: cost });
+    const status = { ...st, used_usd: Number(st.used_usd) + cost, messages_today: st.messages_today + 1 };
 
     if (response.stop_reason === "refusal") {
-      return json({ reply: "Uy, eso no te lo puedo responder 🙈 ¿Te ayudo con algún ejercicio de tu plan?" });
+      return json({ reply: "Uy, eso no te lo puedo responder 🙈 ¿Te ayudo con algún ejercicio de tu plan?", status });
     }
     const reply = response.content
       .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text")
       .map((b) => b.text).join("\n").trim();
-    return json({ reply: reply || "Ups, me he quedado en blanco. ¿Me lo preguntas otra vez? 💖" });
+    return json({ reply: reply || "Ups, me he quedado en blanco. ¿Me lo preguntas otra vez? 💖", status });
   } catch (error) {
     if (error instanceof Anthropic.RateLimitError) return json({ error: "busy" }, 503);
     if (error instanceof Anthropic.AuthenticationError) { console.error("Bad ANTHROPIC_API_KEY"); return json({ error: "config" }, 500); }

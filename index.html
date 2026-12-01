@@ -556,9 +556,20 @@ function coachContext(){
   if(S.active) L.push(`AHORA MISMO está entrenando: ${S.active.entries.map(e=>ex(e.exId).name).join(', ')}`);
   return L.join('\n');
 }
+async function loadAiStatus(){ if(!SB||!USER) return; try{ const r=await SB.rpc('my_ai_status').maybeSingle(); if(r.data){ ui.aiStatus=r.data; if(ui.tab==='coach'&&!$('.ov')&&!ui.coachBusy){ const i=$('#coachIn'), v=i?i.value:''; render(); const j=$('#coachIn'); if(j&&v) j.value=v; } } }catch(e){} }
+function aiMeter(){
+  const a=ui.aiStatus; if(!a) return '';
+  const pct=Math.min(100, Math.round(Number(a.used_usd)/Math.max(Number(a.limit_usd),0.0001)*100)), left=100-pct;
+  const now=new Date(), reset=new Date(now.getFullYear(), now.getMonth()+1, 1).toLocaleDateString('es-ES',{day:'numeric',month:'long'});
+  const days=a.plan==='trial'?Math.max(0,Math.ceil((Date.parse(a.trial_ends_at)-Date.now())/864e5)):null;
+  return `<div class="card" style="padding:14px"><div class="row between"><div class="tiny">⚡ ENERGÍA DEL COACH ESTE MES</div><span class="pill ${a.plan==='premium'?'mn':'pk'}">${esc(a.plan_name)}${days!==null?` · ${days} día${days===1?'':'s'}`:''}</span></div>
+    <div class="bar mt"><i style="width:${left}%;${left<15?'background:#F2A0A0':''}"></i></div>
+    <div class="tiny mt">${left>0?`Te queda un ${left}% · se recarga el ${reset}`:`Agotada · se recarga el ${reset} 💖`}</div></div>`;
+}
 function viewCoach(){
   const msgs=S.chat||[], ready=!!(SB&&USER);
   return `<div class="wrap" style="padding-bottom:90px">${header('Coach 💬','Pregúntame lo que quieras de tus ejercicios')}
+    ${ready?aiMeter():''}
     ${!ready?`<div class="card soft center"><span class="big-emo">🔌</span><h3>El coach necesita la nube</h3><p class="muted">Cuando conectes tu cuenta (Supabase) y la clave de la IA, podrás preguntarme dudas, cómo sustituir ejercicios o qué hacer si algo no te sale.</p></div>`:''}
     <div class="chat">
       <div class="msg a">¡Hola${S.profile?', '+esc(S.profile.name):''}! Soy <b>Glow</b> 💖 Pregúntame cómo se hace un ejercicio, por cuál cambiarlo si la máquina está ocupada o qué hacer si algo no te sale todavía.</div>
@@ -579,11 +590,12 @@ async function coachSend(text){
   let reply;
   try{
     const {data,error}=await SB.functions.invoke('coach',{body:{messages:S.chat.slice(-20).map(m=>({role:m.role,content:m.content})), context:coachContext()}});
-    if(error){ let code=''; try{ code=(await error.context.json()).error; }catch(e){} throw new Error(code||error.message); }
-    reply=data&&data.reply;
+    if(error){ let code=''; try{ const j=await error.context.json(); code=j.error; if(j.status) ui.aiStatus=j.status; }catch(e){} throw new Error(code||error.message); }
+    reply=data&&data.reply; if(data&&data.status) ui.aiStatus=data.status;
   }catch(e){
     const m=String(e.message||e);
-    reply = /daily_limit/.test(m)?'Por hoy ya hemos hablado un montón 😅 Mañana sigo aquí para ti 💖'
+    reply = /monthly_limit/.test(m)?'Has usado toda la energía del coach de este mes 💖 Se recarga el día 1'
+      : /daily_limit/.test(m)?'Por hoy ya hemos hablado un montón 😅 Mañana sigo aquí para ti 💖'
       : /busy/.test(m)?'Ahora mismo estoy saturada. Prueba en un minutito ⏳'
       : /fetch|network|Failed/i.test(m)?'No tengo conexión 📶 Vuelve a probar cuando tengas internet.'
       : 'Ups, algo ha fallado y no te he podido responder 🙈 Prueba otra vez en un rato.';
@@ -1216,7 +1228,7 @@ function pickPhoto(){
    ACCIONES
    ========================================================= */
 const A = {
-  tab:el=>{ ui.tab=el.dataset.v; if(['logros','datos','ajustes'].includes(ui.tab)) ui.yoTab=ui.tab; if(ui.tab==='amigas') loadSocial(); render(); scrollTo(0,0); },
+  tab:el=>{ ui.tab=el.dataset.v; if(['logros','datos','ajustes'].includes(ui.tab)) ui.yoTab=ui.tab; if(ui.tab==='amigas') loadSocial(); if(ui.tab==='coach') loadAiStatus(); render(); scrollTo(0,0); },
   authMode:el=>{ const f=$('#authForm'); if(f){ const d=new FormData(f); ui.auth.email=String(d.get('email')||ui.auth.email); if(d.has('name')) ui.auth.name=String(d.get('name')); } ui.auth.mode=el.dataset.v; ui.auth.err=''; ui.auth.msg=''; render(); },
   authShow:el=>{ const i=$('#pwIn'); if(!i) return; const show=i.type==='password'; i.type=show?'text':'password'; el.textContent=show?'🙈':'👁️'; },
   localMode:()=>{ try{ localStorage.setItem('glowfit-localmode','1'); }catch(e){} enterLocal(); },
