@@ -10,12 +10,16 @@ Marcamos `[x]` cuando algo esté hecho. Lo vamos actualizando juntas.
 - [x] Ciclo menstrual, check-in de energía, modo suave, "hoy no me apetece"
 - [x] Feed: @usuario, foto de perfil, publicaciones con foto, reacciones, respuestas, ánimos
 - [x] Coach con IA (Claude) con **límite de uso por plan** (energía del coach)
+- [x] Rediseño: estilo editorial, iconos propios, menos emojis, botones y tarjetas más limpios
+- [x] Guía de bienvenida para nuevas socias (6 pantallas, se puede volver a ver)
+- [x] La fundadora es amiga de todas las socias automáticamente (etiqueta "Fundadora")
 
 ---
 
 ## 🔧 Fase 1 · Base sólida (1–2 semanas)
 
 **Coach y planes**
+- [ ] Ejecutar `supabase/founder.sql` (cambiando `tu_usuario` por tu @usuario)
 - [ ] Ejecutar `supabase/ai-limits.sql` en Supabase (planes + límite de uso)
 - [ ] Crear clave en console.anthropic.com y guardarla en Supabase → Edge Functions → Secrets como `ANTHROPIC_API_KEY`
 - [ ] Desplegar la función `coach` (Edge Functions → Via Editor → pegar `supabase/functions/coach/index.ts`)

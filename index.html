@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GirlGym</title>
-<meta name="theme-color" content="#FF5FA2">
+<meta name="theme-color" content="#FAF6F3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GirlGym">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -14,181 +14,218 @@
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+/* ===== GirlGym · design tokens ===== */
 :root{
-  --pink:#FF5FA2; --pink-d:#E23D87; --pink-l:#FFE3F0; --pink-xl:#FFF4F9;
-  --lila:#B794FF; --lila-l:#F1E9FF; --peach:#FFC9A8; --mint:#9EE6C9; --mint-d:#2E9E73;
-  --gold:#FFC94D; --ink:#3A2440; --ink-2:#6E5577; --ink-3:#A891AE; --line:#F6D5E5;
-  --white:#fff; --r:22px; --shadow:0 8px 24px rgba(226,61,135,.12);
+  --bg:#FAF6F3; --surface:#FFFFFF; --surface-2:#F5EEEA;
+  --ink:#221B1F; --ink-2:#5E5459; --ink-3:#9A8F94; --line:#EDE4E0; --line-2:#E2D6D1;
+  --accent:#C8325E; --accent-d:#A4244A; --accent-t:#FBE9EF; --accent-t2:#F6D3DE;
+  --plum:#3D2A3A; --plum-t:#EFE8EE;
+  --ok:#2F7D60; --ok-t:#E3F3EC; --warn:#8A5A00; --warn-t:#FFF3DD; --err:#B42318; --err-t:#FDECEA;
+  /* legacy aliases used in markup */
+  --pink:var(--accent); --pink-d:var(--accent-d); --pink-l:var(--accent-t); --pink-xl:var(--surface-2);
+  --lila:var(--plum); --lila-l:var(--plum-t); --mint-d:var(--ok);
+  --r:18px; --r-sm:12px;
+  --shadow:0 1px 2px rgba(34,27,31,.04), 0 4px 16px rgba(34,27,31,.05);
+  --serif:'Fraunces', Georgia, serif; --sans:'Manrope', system-ui, -apple-system, sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{min-height:100%}
-body{font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#FFF0F7 0%,#FBF3FF 60%,#FFF6F0 100%);background-attachment:fixed;-webkit-font-smoothing:antialiased;padding-bottom:110px}
-h1,h2,h3,.f{font-family:'Fredoka',sans-serif;font-weight:600;letter-spacing:-.01em}
+body{font-family:var(--sans);font-size:15px;line-height:1.45;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;padding-bottom:104px}
+h1,h2,h3,.f{font-family:var(--serif);font-weight:600;letter-spacing:-.015em;font-optical-sizing:auto}
+h3{font-family:var(--sans);font-weight:700;font-size:15px;letter-spacing:0}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-input,select{font:inherit;color:inherit}
-.wrap{max-width:520px;margin:0 auto;padding:18px 16px}
-.top{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 14px}
-.top h1{font-size:26px}
-.top .sub{color:var(--ink-2);font-size:14px;font-weight:600}
-.chip-xp{background:var(--white);border-radius:99px;padding:6px 12px;font-weight:800;font-size:13px;box-shadow:var(--shadow);color:var(--pink-d);white-space:nowrap}
-.card{background:var(--white);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
-.card.hero{background:linear-gradient(135deg,#FF7DB4 0%,#C49BFF 100%);color:#fff}
-.card.soft{background:var(--pink-xl);box-shadow:none;border:2px dashed var(--line)}
-.card h2{font-size:20px;margin-bottom:4px}
-.card h3{font-size:16px;margin-bottom:6px}
+input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:middle}
+.wrap{max-width:520px;margin:0 auto;padding:20px 16px}
+
+/* header */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:8px 2px 18px}
+.top h1{font-size:30px;line-height:1.1}
+.top .sub{color:var(--ink-3);font-size:13px;font-weight:600;margin-top:4px}
+.top .sub::first-letter{text-transform:uppercase}
+.chip-xp{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-weight:700;font-size:12px;color:var(--ink-2);white-space:nowrap}
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card.hero{background:var(--plum);border-color:var(--plum);color:#fff;box-shadow:0 8px 24px rgba(61,42,58,.18)}
+.card.soft{background:var(--surface-2);box-shadow:none;border:1px solid var(--line)}
+.card h2{font-size:22px;line-height:1.2;margin-bottom:4px}
+.card h3{margin-bottom:6px}
 .muted{color:var(--ink-2);font-size:14px}
-.tiny{font-size:12px;color:var(--ink-3);font-weight:700}
-.hero .muted,.hero .tiny{color:rgba(255,255,255,.9)}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px 18px;border-radius:18px;background:var(--pink);color:#fff;font-family:'Fredoka';font-weight:600;font-size:18px;box-shadow:0 6px 0 var(--pink-d);transition:transform .08s}
-.btn:active{transform:translateY(3px);box-shadow:0 3px 0 var(--pink-d)}
-.btn.white{background:#fff;color:var(--pink-d);box-shadow:0 6px 0 rgba(0,0,0,.08)}
-.btn.lila{background:var(--lila);box-shadow:0 6px 0 #9670E8}
-.btn.ghost{background:var(--pink-l);color:var(--pink-d);box-shadow:none}
-.btn.sm{padding:10px 14px;font-size:15px;width:auto;border-radius:14px}
-.btn.mint{background:var(--mint-d);box-shadow:0 6px 0 #1f7a57}
-.link{color:var(--pink-d);font-weight:800;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.tiny{font-size:11.5px;color:var(--ink-3);font-weight:700;letter-spacing:.02em}
+.hero .muted,.hero .tiny{color:rgba(255,255,255,.75)}
+
+/* buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:14px 20px;border-radius:99px;background:var(--accent);color:#fff;font-family:var(--sans);font-weight:700;font-size:16px;transition:transform .1s, background .15s;text-decoration:none}
+.btn:hover{background:var(--accent-d)}
+.btn:active{transform:scale(.98)}
+.btn.white{background:#fff;color:var(--plum)}
+.btn.white:hover{background:#F7F1F4}
+.btn.lila{background:var(--plum);color:#fff}
+.btn.ghost{background:var(--accent-t);color:var(--accent-d)}
+.btn.ghost:hover{background:var(--accent-t2)}
+.btn.sm{min-height:40px;padding:9px 16px;font-size:14px;width:auto}
+.btn.mint{background:var(--ok)}
+.btn:disabled{opacity:.55;pointer-events:none}
+.link{color:var(--accent-d);font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
 .row{display:flex;align-items:center;gap:10px}
 .between{justify-content:space-between}
 .mt{margin-top:12px}.mt2{margin-top:20px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.center{text-align:center}
+.hidden{display:none!important}
 
-/* week dots */
-.week{display:flex;justify-content:space-between;gap:4px;margin-top:6px}
-.wd{flex:1;text-align:center;font-weight:800;font-size:13px;color:var(--ink-3)}
-.wd .dot{width:36px;height:36px;margin:4px auto 0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#F7EEF3;font-size:16px}
-.wd.plan .dot{background:var(--pink-l);border:2px dashed var(--pink)}
-.wd.done .dot{background:var(--pink);color:#fff;border:0}
-.wd.today{color:var(--pink-d)}
+/* week strip */
+.week{display:flex;justify-content:space-between;gap:4px;margin-top:10px}
+.wd{flex:1;text-align:center;font-weight:700;font-size:12px;color:var(--ink-3)}
+.wd .dot{width:34px;height:34px;margin:6px auto 0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface-2);font-size:13px;color:#fff}
+.wd.plan .dot{background:#fff;border:1.5px dashed var(--accent)}
+.wd.done .dot{background:var(--accent);border:0}
+.wd.today{color:var(--ink)}
+.wd.today .dot{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
 
 /* progress */
-.bar{height:14px;border-radius:99px;background:rgba(0,0,0,.07);overflow:hidden}
-.hero .bar{background:rgba(255,255,255,.35)}
-.bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pink),var(--lila));transition:width .6s}
+.bar{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.hero .bar{background:rgba(255,255,255,.18)}
+.bar>i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .6s}
 .hero .bar>i{background:#fff}
 
-/* nav */
-nav.bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:calc(100% - 28px);max-width:490px;background:#fff;border-radius:26px;display:flex;justify-content:space-around;padding:8px;box-shadow:0 10px 30px rgba(120,40,90,.18);z-index:20}
-nav.bottom button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:18px;font-size:12px;font-weight:800;color:var(--ink-3)}
-nav.bottom button .ic{font-size:22px;filter:grayscale(.7);opacity:.7}
-nav.bottom button.on{background:var(--pink-l);color:var(--pink-d)}
-nav.bottom button.on .ic{filter:none;opacity:1}
+/* bottom nav */
+nav.bottom{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:20}
+nav.bottom button{flex:1;max-width:96px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:11px;font-weight:700;color:var(--ink-3);position:relative}
+nav.bottom button .ic{display:flex}
+nav.bottom button .ic svg.i{width:23px;height:23px}
+nav.bottom button.on{color:var(--accent)}
+nav.bottom button.on .ic svg.i{stroke-width:2.2}
 
-/* list items */
-.item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1.5px solid #FBEAF2}
+/* lists */
+.item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .item:last-child{border-bottom:0}
-.emo{width:42px;height:42px;border-radius:14px;background:var(--pink-xl);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.emo{width:42px;height:42px;border-radius:12px;background:var(--surface-2);color:var(--plum);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
 .grow{flex:1;min-width:0}
-.name{font-weight:800}
-.x{width:34px;height:34px;border-radius:12px;background:#F8EFF4;color:var(--ink-3);font-weight:800;flex-shrink:0}
-.pill{display:inline-flex;align-items:center;gap:4px;background:var(--lila-l);color:#7A4FD6;font-weight:800;font-size:12px;padding:4px 10px;border-radius:99px}
-.pill.pk{background:var(--pink-l);color:var(--pink-d)}
-.pill.mn{background:#DDF7EC;color:var(--mint-d)}
+.name{font-weight:700}
+.x{width:34px;height:34px;border-radius:10px;background:var(--surface-2);color:var(--ink-2);font-weight:700;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}
+.x svg.i{width:17px;height:17px}
+.pill{display:inline-flex;align-items:center;gap:4px;background:var(--plum-t);color:var(--plum);font-weight:700;font-size:12px;padding:4px 10px;border-radius:99px}
+.pill.pk{background:var(--accent-t);color:var(--accent-d)}
+.pill.mn{background:var(--ok-t);color:var(--ok)}
 
 /* day chips */
 .days{display:flex;gap:6px;justify-content:space-between}
-.day{flex:1;aspect-ratio:1;max-width:52px;border-radius:16px;background:#fff;border:2px solid var(--line);font-weight:800;font-family:'Fredoka';font-size:17px;color:var(--ink-2)}
-.day.on{background:var(--pink);border-color:var(--pink);color:#fff;box-shadow:0 4px 0 var(--pink-d)}
+.day{flex:1;aspect-ratio:1;max-width:48px;border-radius:50%;background:#fff;border:1.5px solid var(--line-2);font-weight:700;font-size:15px;color:var(--ink-2)}
+.day.on{background:var(--accent);border-color:var(--accent);color:#fff}
 
 /* stepper */
-.stp{display:flex;align-items:center;background:#FFF6FA;border-radius:14px;border:1.5px solid var(--line);overflow:hidden}
-.stp button{width:34px;height:42px;font-size:20px;font-weight:800;color:var(--pink-d)}
-.stp input{width:100%;min-width:0;text-align:center;border:0;background:transparent;font-weight:800;font-size:17px;height:42px;outline:none}
-.stp .u{font-size:11px;color:var(--ink-3);font-weight:800;padding-right:4px}
+.stp{display:flex;align-items:center;background:var(--surface-2);border-radius:var(--r-sm);border:1px solid transparent;overflow:hidden}
+.stp button{width:36px;height:44px;font-size:20px;font-weight:600;color:var(--ink-2);display:flex;align-items:center;justify-content:center}
+.stp input{width:100%;min-width:0;text-align:center;border:0;background:transparent;font-weight:800;font-size:17px;height:44px;outline:none;font-variant-numeric:tabular-nums}
+.stp .u{font-size:11px;color:var(--ink-3);font-weight:700;padding-right:4px}
 
 /* workout */
-.wohead{position:sticky;top:0;z-index:15;background:linear-gradient(135deg,#FF7DB4,#C49BFF);color:#fff;padding:14px 16px calc(14px);border-radius:0 0 26px 26px;box-shadow:var(--shadow)}
+.wohead{position:sticky;top:0;z-index:15;background:var(--plum);color:#fff;padding:12px 16px}
 .wohead .in{max-width:520px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.clock{font-family:'Fredoka';font-size:34px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums}
-.set{display:grid;grid-template-columns:26px 1fr 1fr 48px;gap:8px;align-items:center;margin-top:8px}
-.set.t2{grid-template-columns:26px 1fr 48px}
-.set .n{font-family:'Fredoka';font-weight:700;color:var(--ink-3);text-align:center}
-.chk{width:48px;height:44px;border-radius:14px;background:#F3E8EE;font-size:20px;color:#fff}
-.chk.on{background:var(--mint-d);box-shadow:0 3px 0 #1f7a57}
-.set.done .stp{background:#EEFBF5;border-color:#BFEBD7}
-.hint{margin-top:8px;padding:8px 12px;border-radius:12px;background:#FFF8E6;color:#8A6200;font-size:13px;font-weight:700}
-.hint.up{background:#E9FBF2;color:var(--mint-d)}
-.colh{display:grid;grid-template-columns:26px 1fr 1fr 48px;gap:8px;margin-top:10px}
-.colh.t2{grid-template-columns:26px 1fr 48px}
-.colh span{font-size:11px;font-weight:800;color:var(--ink-3);text-align:center;text-transform:uppercase}
-.rest{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;border-radius:22px;padding:12px 14px 12px 18px;display:flex;align-items:center;gap:12px;z-index:40;box-shadow:0 10px 30px rgba(0,0,0,.25);font-weight:800;width:max-content;max-width:calc(100% - 32px)}
-.rest .t{font-family:'Fredoka';font-size:24px;font-variant-numeric:tabular-nums}
-.rest button{background:rgba(255,255,255,.15);border-radius:12px;padding:8px 10px;font-weight:800;font-size:13px}
+.wohead .tiny{color:rgba(255,255,255,.7)}
+.clock{font-family:var(--sans);font-size:32px;font-weight:800;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+.set{display:grid;grid-template-columns:24px 1fr 1fr 48px;gap:8px;align-items:center;margin-top:8px}
+.set.t2{grid-template-columns:24px 1fr 48px}
+.set .n{font-weight:800;color:var(--ink-3);text-align:center;font-size:13px}
+.chk{width:48px;height:44px;border-radius:var(--r-sm);background:var(--surface-2);color:var(--ink-3);display:flex;align-items:center;justify-content:center}
+.chk.on{background:var(--ok);color:#fff}
+.set.done .stp{background:var(--ok-t)}
+.hint{margin-top:10px;padding:9px 12px;border-radius:var(--r-sm);background:var(--warn-t);color:var(--warn);font-size:13px;font-weight:600}
+.hint.up{background:var(--ok-t);color:var(--ok)}
+.hint.err{background:var(--err-t);color:var(--err)}
+.colh{display:grid;grid-template-columns:24px 1fr 1fr 48px;gap:8px;margin-top:12px}
+.colh.t2{grid-template-columns:24px 1fr 48px}
+.colh span{font-size:10.5px;font-weight:800;color:var(--ink-3);text-align:center;text-transform:uppercase;letter-spacing:.05em}
+.rest{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;border-radius:99px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:12px;z-index:40;box-shadow:0 10px 30px rgba(0,0,0,.25);font-weight:700;width:max-content;max-width:calc(100% - 32px)}
+.rest .t{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.rest button{background:rgba(255,255,255,.14);border-radius:99px;padding:8px 12px;font-weight:700;font-size:13px}
 
 /* roadmap */
-.road{position:relative;padding-left:8px}
-.step{display:flex;gap:14px;align-items:flex-start;position:relative;padding-bottom:16px}
-.step:not(:last-child)::before{content:'';position:absolute;left:23px;top:48px;bottom:0;width:3px;background:repeating-linear-gradient(var(--line) 0 6px,transparent 6px 11px)}
-.step.done:not(:last-child)::before{background:var(--pink)}
-.bub{width:48px;height:48px;border-radius:50%;background:#F7EEF3;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;filter:grayscale(1);opacity:.55}
-.step.done .bub{background:var(--pink-l);filter:none;opacity:1;border:3px solid var(--pink)}
-.step.next .bub{background:#fff;filter:none;opacity:1;border:3px dashed var(--pink);animation:pulse 1.8s infinite}
-@keyframes pulse{50%{transform:scale(1.08)}}
-.step .tt{font-weight:800;padding-top:4px}
-.step.next .tt{color:var(--pink-d)}
+.road{position:relative}
+.step{display:flex;gap:14px;align-items:flex-start;position:relative;padding-bottom:18px}
+.step:not(:last-child)::before{content:'';position:absolute;left:19px;top:42px;bottom:2px;width:2px;background:var(--line)}
+.step.done:not(:last-child)::before{background:var(--accent)}
+.bub{width:40px;height:40px;border-radius:50%;background:var(--surface-2);color:var(--ink-3);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0}
+.step.done .bub{background:var(--accent);color:#fff}
+.step.next .bub{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.step .tt{font-weight:700;padding-top:2px}
+.step.next .tt{color:var(--accent-d)}
 
 /* badges */
 .badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.bdg{background:var(--pink-xl);border-radius:18px;padding:12px 6px;text-align:center}
-.bdg .e{font-size:30px;display:block}
-.bdg .l{font-size:12px;font-weight:800;margin-top:4px;line-height:1.2}
-.bdg.off{background:#F6F2F4}
-.bdg.off .e{filter:grayscale(1);opacity:.3}
+.bdg{background:var(--surface-2);border-radius:var(--r-sm);padding:14px 6px;text-align:center}
+.bdg .e{font-size:26px;display:block;line-height:1}
+.bdg .l{font-size:12px;font-weight:700;margin-top:8px;line-height:1.25}
+.bdg.off .e{filter:grayscale(1);opacity:.25}
 .bdg.off .l{color:var(--ink-3)}
 
 /* stats */
-.stat{background:#fff;border-radius:18px;padding:14px;box-shadow:var(--shadow)}
-.stat .v{font-family:'Fredoka';font-size:26px;font-weight:700;color:var(--pink-d)}
-.stat .k{font-size:12px;font-weight:800;color:var(--ink-3)}
-svg text{font-family:'Nunito';font-weight:700}
-select.sel{width:100%;padding:11px 12px;border-radius:14px;border:1.5px solid var(--line);background:#FFF6FA;font-weight:800}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.stat .v{font-family:var(--serif);font-size:26px;font-weight:600;color:var(--ink);line-height:1.1}
+.stat .k{font-size:11px;font-weight:700;color:var(--ink-3);margin-top:4px;letter-spacing:.04em}
+svg text{font-family:var(--sans);font-weight:700}
+select.sel{width:100%;padding:12px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:#fff;font-weight:700}
 
 /* photos */
-.ph{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.ph .p{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:#F6EAF0}
+.ph{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ph .p{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--surface-2)}
 .ph img,.cmp img{width:100%;height:100%;object-fit:cover;display:block}
-.ph .p span{position:absolute;left:6px;bottom:6px;background:rgba(255,255,255,.9);border-radius:8px;padding:2px 6px;font-size:11px;font-weight:800}
-.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.cmp .p{aspect-ratio:3/4;border-radius:16px;overflow:hidden;position:relative;background:#F6EAF0}
-.cmp .p b{position:absolute;top:8px;left:8px;background:var(--pink);color:#fff;border-radius:10px;padding:3px 9px;font-size:12px}
-.cmp .p small{position:absolute;bottom:8px;left:8px;background:rgba(255,255,255,.9);border-radius:8px;padding:2px 7px;font-size:11px;font-weight:800}
+.ph .p span{position:absolute;left:6px;bottom:6px;background:rgba(255,255,255,.92);border-radius:6px;padding:2px 6px;font-size:11px;font-weight:700}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cmp .p{aspect-ratio:3/4;border-radius:14px;overflow:hidden;position:relative;background:var(--surface-2)}
+.cmp .p b{position:absolute;top:8px;left:8px;background:var(--ink);color:#fff;border-radius:99px;padding:3px 10px;font-size:11px}
+.cmp .p small{position:absolute;bottom:8px;left:8px;background:rgba(255,255,255,.92);border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700}
 
-/* modal */
-.ov{position:fixed;inset:0;background:rgba(58,36,64,.4);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
-.sheet{background:#fff;width:100%;max-width:540px;max-height:88vh;overflow:auto;border-radius:28px 28px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));animation:up .25s ease}
-.sheet h2{font-size:22px;margin-bottom:8px}
+/* sheets & forms */
+.ov{position:fixed;inset:0;background:rgba(34,27,31,.42);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{background:#fff;width:100%;max-width:540px;max-height:90vh;overflow:auto;border-radius:24px 24px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.sheet::before{content:'';display:block;width:40px;height:4px;border-radius:99px;background:var(--line-2);margin:0 auto 16px}
+.sheet h2{font-size:24px;margin-bottom:8px}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 @keyframes fade{from{opacity:0}}
-.field{width:100%;padding:13px 14px;border-radius:14px;border:1.5px solid var(--line);background:#FFF6FA;font-weight:700;font-size:16px;outline:none}
-.field:focus{border-color:var(--pink)}
-.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;border-radius:18px;border:2px solid var(--line);background:#fff;margin-top:10px}
-.opt.on{border-color:var(--pink);background:var(--pink-xl)}
-.seg{display:flex;background:#F8EEF3;border-radius:14px;padding:4px;gap:4px}
-.seg button{flex:1;padding:9px 4px;border-radius:11px;font-weight:800;font-size:13px;color:var(--ink-2)}
-.seg button.on{background:#fff;color:var(--pink-d);box-shadow:0 2px 6px rgba(0,0,0,.06)}
-.toast{position:fixed;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#fff;border-radius:18px;padding:12px 18px;box-shadow:0 10px 30px rgba(120,40,90,.25);font-weight:800;z-index:60;animation:up .3s;max-width:calc(100% - 32px);text-align:center}
-.confetti{position:fixed;top:-40px;z-index:70;pointer-events:none;font-size:26px;animation:fall linear forwards}
-@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
-.big-emo{font-size:64px;text-align:center;display:block;margin:6px 0}
-.center{text-align:center}
+.field{width:100%;padding:13px 14px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:#fff;font-weight:600;font-size:16px;outline:none;transition:border-color .15s, box-shadow .15s}
+.field:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-t)}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border-radius:var(--r);border:1px solid var(--line-2);background:#fff;margin-top:10px;transition:border-color .15s}
+.opt:hover{border-color:var(--ink-3)}
+.opt.on{border-color:var(--accent);background:var(--accent-t)}
+.seg{display:flex;background:var(--surface-2);border-radius:99px;padding:4px;gap:4px}
+.seg button{flex:1;padding:8px 6px;border-radius:99px;font-weight:700;font-size:13px;color:var(--ink-2)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(34,27,31,.1)}
+.toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:11px 16px;box-shadow:0 10px 30px rgba(0,0,0,.2);font-weight:600;font-size:14px;z-index:60;animation:up .3s;max-width:calc(100% - 32px);text-align:center}
+.confetti{position:fixed;top:-20px;z-index:70;pointer-events:none;width:8px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.big-emo{display:flex;align-items:center;justify-content:center;width:64px;height:64px;margin:4px auto 14px;border-radius:50%;background:var(--accent-t);font-size:30px;line-height:1}
+.hero .big-emo{background:rgba(255,255,255,.14)}
 .onb{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
-.hidden{display:none!important}
-.pw{position:relative}.pw .field{padding-right:52px}.pw .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:20px;padding:8px}
+.onb h1{font-size:30px;line-height:1.15}
+.pw{position:relative}.pw .field{padding-right:52px}.pw .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:8px;color:var(--ink-3);display:flex}
+
+/* coach chat */
 .chat{display:flex;flex-direction:column;gap:10px}
-.msg{max-width:86%;padding:11px 14px;border-radius:20px;line-height:1.45;font-size:15px;word-wrap:break-word}
-.msg.u{align-self:flex-end;background:var(--pink);color:#fff;border-bottom-right-radius:6px}
-.msg.a{align-self:flex-start;background:#fff;box-shadow:var(--shadow);border-bottom-left-radius:6px}
+.msg{max-width:86%;padding:11px 14px;border-radius:18px;line-height:1.5;font-size:15px;word-wrap:break-word}
+.msg.u{align-self:flex-end;background:var(--plum);color:#fff;border-bottom-right-radius:6px}
+.msg.a{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:6px}
 .msg.a ul{margin:6px 0 2px 18px}.msg.a li{margin:2px 0}
-.chatbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));width:calc(100% - 28px);max-width:490px;display:flex;gap:8px;z-index:19}
-.chatbar .field{background:#fff;box-shadow:var(--shadow)}
-.typing span{display:inline-block;animation:pulse 1s infinite}.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
-nav.bottom button{font-size:11px}
-.hint.err{background:#FFE8EE;color:#B4234F}
-.btn:disabled{opacity:.6}
+.chatbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));width:calc(100% - 28px);max-width:490px;display:flex;gap:8px;z-index:19}
+.chatbar .field{box-shadow:var(--shadow)}
+.typing span{display:inline-block;animation:pulse 1s infinite;color:var(--ink-3)}.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+
 details summary{cursor:pointer;list-style:none}
 details summary::-webkit-details-marker{display:none}
+
+/* guide */
+.guide-dots{display:flex;gap:6px;justify-content:center;margin-top:18px}
+.guide-dots i{width:6px;height:6px;border-radius:99px;background:var(--line-2);transition:width .2s}
+.guide-dots i.on{width:20px;background:var(--accent)}
+.founder{display:inline-flex;align-items:center;gap:3px;background:var(--plum);color:#fff;font-size:10px;font-weight:800;letter-spacing:.04em;padding:2px 7px;border-radius:99px;vertical-align:middle;margin-left:4px;text-transform:uppercase}
+@media (min-width:700px){ body{padding-bottom:110px} }
 </style>
 </head>
 <body>
@@ -228,13 +265,13 @@ const DEFAULT_EX = [
 ];
 
 const TEMPLATES = [
-  {id:'back',  title:'Espalda & Dominada 🎀', items:[['hang',3,20],['scap',3,8],['aus',3,8],['neg',3,3],['lat',3,10],['curl',2,12]]},
-  {id:'legs',  title:'Pierna & Core 🍑',      items:[['squat',3,10],['hip',3,10],['rdl',3,10],['lunge',2,10],['plank',3,30]]},
-  {id:'full',  title:'Full body ✨',          items:[['hang',2,30],['band',3,5],['row',3,10],['press',3,10],['push',3,8],['hollow',3,20]]},
-  {id:'upper', title:'Tren superior 💪',      items:[['band',3,5],['dbrow',3,10],['press',3,10],['push',3,8],['curl',3,12],['hang',2,30]]},
-  {id:'glute', title:'Glúteo & Core 🌸',      items:[['hip',4,10],['rdl',3,10],['lunge',3,10],['plank',3,30],['hollow',3,20]]},
-  {id:'tech',  title:'Técnica de dominada 👑', items:[['hang',3,30],['scap',3,10],['neg',3,3],['band',3,5]]},
-  {id:'mob',   title:'Activo suave 🧘‍♀️',      items:[['hang',2,20],['aus',2,8],['plank',2,30],['hollow',2,20]]},
+  {id:'back',  title:'Espalda & Dominada', items:[['hang',3,20],['scap',3,8],['aus',3,8],['neg',3,3],['lat',3,10],['curl',2,12]]},
+  {id:'legs',  title:'Pierna & Core',      items:[['squat',3,10],['hip',3,10],['rdl',3,10],['lunge',2,10],['plank',3,30]]},
+  {id:'full',  title:'Full body',          items:[['hang',2,30],['band',3,5],['row',3,10],['press',3,10],['push',3,8],['hollow',3,20]]},
+  {id:'upper', title:'Tren superior',      items:[['band',3,5],['dbrow',3,10],['press',3,10],['push',3,8],['curl',3,12],['hang',2,30]]},
+  {id:'glute', title:'Glúteo & Core',      items:[['hip',4,10],['rdl',3,10],['lunge',3,10],['plank',3,30],['hollow',3,20]]},
+  {id:'tech',  title:'Técnica de dominada', items:[['hang',3,30],['scap',3,10],['neg',3,3],['band',3,5]]},
+  {id:'mob',   title:'Activo suave',      items:[['hang',2,20],['aus',2,8],['plank',2,30],['hollow',2,20]]},
 ];
 // Reparto semanal según cuántos días entrenas (en orden de lunes a domingo)
 const SPLITS = {1:['full'], 2:['back','full'], 3:['back','legs','full'], 4:['back','legs','upper','full'],
@@ -263,7 +300,7 @@ const PHASES = {
     'Muchas mujeres notan más energía en esta fase: buen momento para probar a subir peso 💪',
     '¿Y si hoy intentas una negativa más que la última vez?',
     'Buena fase para aprender técnica nueva: tu cuerpo suele recuperarse bien.',
-    'Aprovecha si te sientes con chispa, pero sin forzar: la constancia gana ✨']},
+    'Aprovecha si te sientes con chispa, pero sin forzar: la constancia gana']},
   ovulatoria:{e:'🌕', n:'Ovulación', tips:[
     'Para muchas, energía alta: ¡día ideal para intentar un récord! 🏆',
     'Calienta bien hombros y muñecas antes de cargar peso.',
@@ -331,6 +368,45 @@ const BADGES = [
   {id:'cheer5', e:'💌', t:'5 ánimos enviados'},
 ];
 
+/* ---------- Iconos (línea fina, coherentes en toda la app) ---------- */
+const ICONS={
+  home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+  calendar:'<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  play:'<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>',
+  pause:'<rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>', plus:'<path d="M12 5v14M5 12h14"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/>',
+  sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  down:'<path d="m6 9 6 6 6-6"/>', up:'<path d="m18 15-6-6-6 6"/>', arrowUp:'<path d="M12 19V5M5 12l7-7 7 7"/>', back:'<path d="M19 12H5M12 19l-7-7 7-7"/>',
+  video:'<path d="m22 8-6 4 6 4V8z"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
+  timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/>',
+  dumbbell:'<path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>',
+  bar:'<path d="M2 4h20M7 4v3M17 4v3"/><circle cx="12" cy="10" r="2"/><path d="M7 7l5 1.5L17 7M12 12v5M9 21l3-4 3 4"/>',
+  body:'<circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M7 10h10M9 21l3-7 3 7"/>',
+  heart:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
+  send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+  chart:'<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>', bolt:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+  refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+  share:'<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M16 6l-4-4-4 4M12 2v13"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>', trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>', sparkle:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>',
+  book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  key:'<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M17 6l3 3"/>',
+  mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+};
+const ic=(n,st='')=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${st?` style="${st}"`:''}>${ICONS[n]||''}</svg>`;
+const PULL_EX=['hang','scap','aus','neg','band','pull','lat'];
+const exIcon=e=>(e.id&&e.id[0]==='c'&&e.emoji&&e.emoji!=='💪')?e.emoji:ic(PULL_EX.includes(e.id)?'bar':e.kind==='weight'?'dumbbell':e.kind==='time'?'timer':'body');
+
 /* ---------- estado ---------- */
 let S = null;      // datos de la usuaria (null = sin sesión)
 let USER = null;   // usuaria de Supabase
@@ -352,7 +428,7 @@ const errText = e => { if(!e) return ''; const m=[e.code,e.message||e.error_desc
 const appUrl = () => location.origin + location.pathname;
 const toRow = (w,uid) => ({id:w.id, user_id:uid, started_at:new Date(w.start).toISOString(), ended_at:new Date(w.end).toISOString(), title:w.title, day:w.day, entries:w.entries, prs:w.prs||[], xp:w.xp||0, paused_ms:w.pausedMs||0, meta:w.meta||{}});
 const fromRow = r => ({id:r.id, start:Date.parse(r.started_at), end:Date.parse(r.ended_at), title:r.title, day:r.day, entries:r.entries||[], prs:r.prs||[], xp:r.xp||0, pausedMs:r.paused_ms||0, meta:r.meta||{}, _s:true});
-const syncIcon = () => ({ok:'☁️', pending:'⏳', error:'⚠️'})[ui.sync];
+const syncIcon = () => ({ok:'', pending:'·', error:'⚠️'})[ui.sync];
 const syncLabel = () => ({ok:'☁️ Todo guardado en la nube', pending:'⏳ Guardando en la nube…', error:'⚠️ Sin conexión: se guardará en cuanto vuelva internet'})[ui.sync];
 function setSync(v){ ui.sync=v; const d=$('#syncDot'); if(d) d.textContent=syncIcon(); const l=$('#syncLabel'); if(l) l.textContent=syncLabel(); }
 
@@ -410,7 +486,10 @@ function onLogout(){
   ui.auth = {mode:'login', email:ui.auth.email, name:'', busy:false, err:'', msg:''};
   closeModal(); render();
 }
-function migratePlan(){ if(!S||!S.profile) return; const ks=Object.keys(S.plan||{}); if(ks.length && ks.every(k=>S.plan[k].tpl)) return;
+function migratePlan(){ if(!S||!S.profile) return;
+  const clean=pl=>{ if(!pl||!pl.title) return; const t=pl.title.replace(/\s*[\p{Extended_Pictographic}\uFE0F\u200D]+$/u,''); const tp=tplById(pl.tpl)||TEMPLATES.find(x=>x.title===t); if(tp&&t===tp.title) pl.title=t; };
+  Object.values(S.plan||{}).forEach(clean); Object.values(S.planStash||{}).forEach(clean);
+  const ks=Object.keys(S.plan||{}); if(ks.length && ks.every(k=>S.plan[k].tpl)){ writeLocal(); return; }
   S.plan=buildPlan(S.profile.days, S.plan); writeLocal(); }
 function enterLocal(){
   USER = null; S = load();
@@ -479,7 +558,7 @@ function streak(){ // semanas seguidas con ≥ min(2, días plan) entrenos (la a
 
 /* ---------- toasts & confetti ---------- */
 function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2600); }
-function confetti(n=40){ const em=['💖','✨','🌸','🎀','⭐','💗','🦋']; for(let i=0;i<n;i++){ const c=document.createElement('div'); c.className='confetti'; c.textContent=em[i%em.length]; c.style.left=Math.random()*100+'vw'; c.style.animationDuration=(1.8+Math.random()*1.8)+'s'; c.style.animationDelay=Math.random()*.6+'s'; document.body.appendChild(c); setTimeout(()=>c.remove(),4500);} }
+function confetti(n=40){ const em=['#C8325E','#3D2A3A','#E9A23B','#F6D3DE','#2F7D60']; for(let i=0;i<n;i++){ const c=document.createElement('div'); c.className='confetti'; c.style.background=em[i%em.length]; c.style.left=Math.random()*100+'vw'; c.style.animationDuration=(1.8+Math.random()*1.8)+'s'; c.style.animationDelay=Math.random()*.6+'s'; document.body.appendChild(c); setTimeout(()=>c.remove(),4500);} }
 function buzz(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
 
 /* ---------- logros automáticos ---------- */
@@ -507,15 +586,16 @@ function render(){
   if(S.active){ app.innerHTML=viewWorkout(); tick(); return; }
   const v={hoy:viewHoy,plan:viewPlan,amigas:viewAmigas,coach:viewCoach,logros:viewLogros,datos:viewDatos,ajustes:viewAjustes}[ui.tab]();
   app.innerHTML = v + nav();
+  if(!S.guideSeen && !ui.guideShown && ui.tab==='hoy'){ ui.guideShown=true; setTimeout(()=>{ if(!$('.ov')&&!S.active) guideModal(0); },900); }
   if(ui.tab==='coach'){ const c=$('#chatEnd'); if(c) c.scrollIntoView({block:'end'}); }
   if(ui.tab==='datos') loadPhotos();
 }
 function nav(){
   const b=(id,ic,l)=>`<button class="${ui.tab===id?'on':''}" data-a="tab" data-v="${id}"><span class="ic">${ic}</span>${l}</button>`;
   const n=socialBadge(), yo=['logros','datos','ajustes'].includes(ui.tab);
-  return `<nav class="bottom">${b('hoy','🏠','Hoy')}${b('plan','🗓️','Plan')}<button class="${ui.tab==='amigas'?'on':''}" data-a="tab" data-v="amigas" style="position:relative"><span class="ic">💞</span>Feed${n?`<span style="position:absolute;top:2px;right:14%;background:var(--pink);color:#fff;border-radius:99px;font-size:10px;min-width:18px;height:18px;line-height:18px;padding:0 4px">${n}</span>`:''}</button>${b('coach','💬','Coach')}<button class="${yo?'on':''}" data-a="tab" data-v="${ui.yoTab||'logros'}"><span class="ic">🌟</span>Yo</button></nav>`;
+  return `<nav class="bottom">${b('hoy',ic('home'),'Hoy')}${b('plan',ic('calendar'),'Plan')}<button class="${ui.tab==='amigas'?'on':''}" data-a="tab" data-v="amigas" style="position:relative"><span class="ic">${ic('users')}</span>Feed${n?`<span style="position:absolute;top:0;right:22%;background:var(--accent);color:#fff;border-radius:99px;font-size:10px;min-width:18px;height:18px;line-height:18px;padding:0 4px">${n}</span>`:''}</button>${b('coach',ic('chat'),'Coach')}<button class="${yo?'on':''}" data-a="tab" data-v="${ui.yoTab||'logros'}"><span class="ic">${ic('user')}</span>Yo</button></nav>`;
 }
-function header(title, sub){ const yo=['logros','datos','ajustes'].includes(ui.tab); return `<div class="top"><div><h1>${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div><div class="chip-xp">${USER?`<span id="syncDot" title="Nube">${syncIcon()}</span> `:''}✨ ${S.xp} XP</div></div>${yo?`<div class="seg" style="margin-bottom:14px"><button class="${ui.tab==='logros'?'on':''}" data-a="tab" data-v="logros">🏆 Logros</button><button class="${ui.tab==='datos'?'on':''}" data-a="tab" data-v="datos">📈 Progreso</button><button class="${ui.tab==='ajustes'?'on':''}" data-a="tab" data-v="ajustes">⚙️ Ajustes</button></div>`:''}`; }
+function header(title, sub){ const yo=['logros','datos','ajustes'].includes(ui.tab); return `<div class="top"><div><h1>${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div><div class="chip-xp">${USER?`<span id="syncDot" title="Nube">${syncIcon()}</span> `:''}${ic('bolt','width:14px;height:14px;color:var(--accent)')} ${S.xp} XP</div></div>${yo?`<div class="seg" style="margin-bottom:14px"><button class="${ui.tab==='logros'?'on':''}" data-a="tab" data-v="logros">🏆 Logros</button><button class="${ui.tab==='datos'?'on':''}" data-a="tab" data-v="datos">📈 Progreso</button><button class="${ui.tab==='ajustes'?'on':''}" data-a="tab" data-v="ajustes">⚙️ Ajustes</button></div>`:''}`; }
 
 /* ---------- Check-in de energía ---------- */
 function checkin(day, o={}){ ui.ci={day, sym:[], step:1, o}; ciRender(); }
@@ -562,13 +642,13 @@ function aiMeter(){
   const pct=Math.min(100, Math.round(Number(a.used_usd)/Math.max(Number(a.limit_usd),0.0001)*100)), left=100-pct;
   const now=new Date(), reset=new Date(now.getFullYear(), now.getMonth()+1, 1).toLocaleDateString('es-ES',{day:'numeric',month:'long'});
   const days=a.plan==='trial'?Math.max(0,Math.ceil((Date.parse(a.trial_ends_at)-Date.now())/864e5)):null;
-  return `<div class="card" style="padding:14px"><div class="row between"><div class="tiny">⚡ ENERGÍA DEL COACH ESTE MES</div><span class="pill ${a.plan==='premium'?'mn':'pk'}">${esc(a.plan_name)}${days!==null?` · ${days} día${days===1?'':'s'}`:''}</span></div>
-    <div class="bar mt"><i style="width:${left}%;${left<15?'background:#F2A0A0':''}"></i></div>
+  return `<div class="card" style="padding:14px"><div class="row between"><div class="tiny">ENERGÍA DEL COACH ESTE MES</div><span class="pill ${a.plan==='premium'?'mn':'pk'}">${esc(a.plan_name)}${days!==null?` · ${days} día${days===1?'':'s'}`:''}</span></div>
+    <div class="bar mt"><i style="width:${left}%;${left<15?'background:#E7A3B6':''}"></i></div>
     <div class="tiny mt">${left>0?`Te queda un ${left}% · se recarga el ${reset}`:`Agotada · se recarga el ${reset} 💖`}</div></div>`;
 }
 function viewCoach(){
   const msgs=S.chat||[], ready=!!(SB&&USER);
-  return `<div class="wrap" style="padding-bottom:90px">${header('Coach 💬','Pregúntame lo que quieras de tus ejercicios')}
+  return `<div class="wrap" style="padding-bottom:90px">${header('Coach','Pregúntame lo que quieras de tus ejercicios')}
     ${ready?aiMeter():''}
     ${!ready?`<div class="card soft center"><span class="big-emo">🔌</span><h3>El coach necesita la nube</h3><p class="muted">Cuando conectes tu cuenta (Supabase) y la clave de la IA, podrás preguntarme dudas, cómo sustituir ejercicios o qué hacer si algo no te sale.</p></div>`:''}
     <div class="chat">
@@ -580,7 +660,7 @@ function viewCoach(){
       <div id="chatEnd"></div>
     </div>
     <p class="tiny center mt">Glow es una IA: puede equivocarse. Si algo te duele, para y consulta a un profesional.</p></div>
-    ${ready?`<form class="chatbar" id="coachForm"><input class="field" id="coachIn" placeholder="Escribe tu duda…" autocomplete="off" maxlength="1000" ${ui.coachBusy?'disabled':''}><button class="btn sm" type="submit" ${ui.coachBusy?'disabled':''} aria-label="Enviar">➤</button></form>`:''}`;
+    ${ready?`<form class="chatbar" id="coachForm"><input class="field" id="coachIn" placeholder="Escribe tu duda…" autocomplete="off" maxlength="1000" ${ui.coachBusy?'disabled':''}><button class="btn sm" type="submit" ${ui.coachBusy?'disabled':''} aria-label="Enviar">${ic('send')}</button></form>`:''}`;
 }
 async function coachSend(text){
   text=String(text||'').trim(); if(!text || ui.coachBusy) return;
@@ -609,7 +689,7 @@ function coachHelp(ei){
     ['🔁','Está ocupado / no tengo el material',`Estoy entrenando y no puedo hacer "${e.name}" (está ocupado o no tengo el material). ¿Por qué lo sustituyo?`],
     ['🌱','No me sale / me cuesta mucho',`No me sale "${e.name}" o me cuesta muchísimo. ¿Qué versión más fácil hago?`],
     ['⚠️','Siento una molestia',`Al hacer "${e.name}" noto una molestia. ¿Qué hago?`]];
-  modal(`<div class="row"><div class="emo">${e.emoji}</div><h2 style="margin:0">${esc(e.name)}</h2></div><p class="muted mt">¿En qué te ayudo?</p>
+  modal(`<div class="row"><div class="emo">${exIcon(e)}</div><h2 style="margin:0">${esc(e.name)}</h2></div><p class="muted mt">¿En qué te ayudo?</p>
     ${qs.map(q=>`<button class="opt" data-a="coachFromWo" data-v="${esc(q[2])}"><span style="font-size:26px">${q[0]}</span><span class="name">${q[1]}</span></button>`).join('')}
     <p class="tiny mt2">Tu entreno sigue en marcha. Vuelve con la pestaña de abajo o el botón "Volver al entreno".</p>`);
 }
@@ -617,15 +697,16 @@ function coachHelp(ei){
 /* ---------- Amigas 👯‍♀️ ---------- */
 const QUESTIONS = ['¿Cuál ha sido tu pequeña victoria de esta semana? 🏆','¿Qué ejercicio te está costando más ahora mismo? 🤔','¿Qué canción te pone a tope en el gym? 🎧',
   '¿Qué le dirías a tu yo del primer día de gym? 💌','¿Cómo te vas a mimar después de entrenar? 🛁','¿Qué reto os apetece hacer juntas? 👯‍♀️',
-  '¿Qué es lo que más te gusta de cómo te sientes al entrenar? ✨','Del 1 al 10, ¿cuánta energía tienes esta semana? ¿Por qué? 🔋'];
-const CHEERS = ['¡Tú puedes! 💪','Hoy vas a brillar ✨','Estoy orgullosa de ti 💖','¡A por esa dominada! 👑','Descansa, te lo has ganado 💤','¡Vamos juntas! 👯‍♀️'];
+  '¿Qué es lo que más te gusta de cómo te sientes al entrenar?','Del 1 al 10, ¿cuánta energía tienes esta semana? ¿Por qué? 🔋'];
+const CHEERS = ['¡Tú puedes! 💪','Hoy vas a brillar','Estoy orgullosa de ti 💖','¡A por esa dominada! 👑','Descansa, te lo has ganado 💤','¡Vamos juntas! 👯‍♀️'];
 const AVATARS = ['🌸','🦋','🌙','⭐','🍓','🌷','🐱','🦄','🔥','💎','🍑','🌈'];
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16)));
 const genCode = () => Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
 const weekIdx = () => Math.floor(weekStart(Date.now())/(7*864e5));
 const curQ = () => QUESTIONS[weekIdx()%QUESTIONS.length];
 function fmtAgo(t){ t=typeof t==='string'?Date.parse(t):t; const m=Math.round((Date.now()-t)/60000); if(m<1) return 'ahora'; if(m<60) return `hace ${m} min`; const h=Math.round(m/60); if(h<24) return `hace ${h} h`; if(h<48) return 'ayer'; return fmtD(t); }
-function who(id){ const s=ui.soc||{}, av=s.avatars||{}; if(s.me&&id===s.me.user_id) return {name:'Tú',emoji:s.me.emoji,me:true,avatar:av[id],username:s.me.username}; const f=(s.friends||[]).find(x=>x.id===id); return f?{name:f.name,emoji:f.emoji,avatar:av[id],username:f.username}:{name:'Amiga',emoji:'🌸'}; }
+function who(id){ const s=ui.soc||{}, av=s.avatars||{}, fu=s.founder; if(s.me&&id===s.me.user_id) return {name:'Tú',emoji:s.me.emoji,me:true,avatar:av[id],username:s.me.username,founder:!!fu&&s.me.username===fu}; const f=(s.friends||[]).find(x=>x.id===id); return f?{name:f.name,emoji:f.emoji,avatar:av[id],username:f.username,founder:!!fu&&f.username===fu}:{name:'Amiga',emoji:'🌸'}; }
+const fb = w => w&&w.founder?'<span class="founder">Fundadora</span>':'';
 function avHtml(w, size=42, attrs=''){ const st=`width:${size}px;height:${size}px;border-radius:50%;flex-shrink:0`;
   return w.avatar?`<img src="${w.avatar}" alt="" ${attrs} style="${st};object-fit:cover;display:block;border:2px solid var(--pink-l)">`:`<div class="emo" ${attrs} style="${st};font-size:${Math.round(size*.55)}px">${w.emoji||'🌸'}</div>`; }
 const USER_RE=/^[a-z0-9._]{3,20}$/;
@@ -661,11 +742,12 @@ async function loadSocial(){
     const pids=posts.map(p=>p.id), none={data:[]};
     const [rp,rc,ch]=await Promise.all([pids.length?SB.from('post_replies').select('*').in('post_id',pids).order('created_at'):none, pids.length?SB.from('post_reactions').select('*').in('post_id',pids):none,
       SB.from('cheers').select('*').eq('to_user',uid).order('created_at',{ascending:false}).limit(30)]);
+    let founder=null; try{ const fr=await SB.from('app_settings').select('value').eq('key','founder_username').maybeSingle(); founder=fr.data&&fr.data.value; }catch(e){}
     const avatars={}, apaths=[me,...friends].filter(x=>x.avatar_path).map(x=>[x.user_id||x.id, x.avatar_path]);
     if(apaths.length){ const u=await SB.storage.from('avatars').createSignedUrls(apaths.map(x=>x[1]),3600); (u.data||[]).forEach((x,i)=>{ if(x&&x.signedUrl) avatars[apaths[i][0]]=x.signedUrl; }); }
     const imgs={}, paths=posts.map(p=>(p.data||{}).img).filter(Boolean);
     if(paths.length){ const u=await SB.storage.from('feed').createSignedUrls(paths,3600); (u.data||[]).forEach((x,i)=>{ if(x&&x.signedUrl) imgs[paths[i]]=x.signedUrl; }); }
-    ui.soc={me, friends, posts, imgs, avatars, replies:rp.data||[], reactions:rc.data||[], cheers:ch.data||[], loaded:true, err:false};
+    ui.soc={me, friends, posts, imgs, avatars, founder, replies:rp.data||[], reactions:rc.data||[], cheers:ch.data||[], loaded:true, err:false};
     if(S.profile){ const nb=checkBadges(); nb.forEach(x=>{ toast(x.e+' Insignia: '+x.t); postActivity('badge','',{id:x.id}); }); if(nb.length) save(); }
   }catch(e){ console.warn('social',e); ui.soc={...(ui.soc||{}), loaded:true, err:true, errMsg:errText(e)}; }
   if(!S || S.active || $('.ov')) return;
@@ -679,10 +761,10 @@ function postHtml(p){
   const w=who(p.user_id), d=p.data||{}; let body='';
   const img=d.img&&(ui.soc.imgs||{})[d.img];
   const extra=`${p.text&&p.kind!=='answer'?`<div class="mt" style="font-size:16px;white-space:pre-wrap">${esc(p.text)}</div>`:''}${img?`<img src="${img}" alt="Foto de ${esc(w.name)}" loading="lazy" style="width:100%;border-radius:18px;margin-top:10px;display:block">`:''}`;
-  if(p.kind==='workout') body=`<b>${esc(w.name)}</b> ${w.me?'has':'ha'} entrenado 💪${extra}<div class="row mt" style="gap:6px;flex-wrap:wrap"><span class="pill pk">🏋️‍♀️ ${esc(d.title||'Entreno')}</span>${d.min?`<span class="pill">⏱️ ${d.min} min</span>`:''}${d.sets?`<span class="pill">✅ ${d.sets} series</span>`:''}${d.prs?`<span class="pill mn">🏆 ${d.prs} récord${d.prs>1?'s':''}</span>`:''}</div>`;
-  else if(p.kind==='post') body=`<b>${esc(w.name)}</b>${extra}`;
-  else if(p.kind==='badge'){ const b=BADGES.find(x=>x.id===d.id)||{e:'🏅',t:'una insignia'}; body=`${b.e} <b>${esc(w.name)}</b> ${w.me?'has':'ha'} conseguido la insignia <b>${b.t}</b>`; }
-  else if(p.kind==='road'){ const r=ROAD.find(x=>x.id===d.id)||{e:'✨',t:'un paso'}; body= d.id==='r8'?`👑 <b>¡${esc(w.name.toUpperCase())} ${w.me?'HAS':'HA'} HECHO SU PRIMERA DOMINADA!</b>`:`${r.e} <b>${esc(w.name)}</b> ${w.me?'avanzas':'avanza'} hacia la dominada: <b>${r.t}</b>`; }
+  if(p.kind==='workout') body=`<b>${esc(w.name)}</b>${fb(w)} ${w.me?'has':'ha'} entrenado${extra}<div class="row mt" style="gap:6px;flex-wrap:wrap"><span class="pill pk">${esc(d.title||'Entreno')}</span>${d.min?`<span class="pill">${d.min} min</span>`:''}${d.sets?`<span class="pill">${d.sets} series</span>`:''}${d.prs?`<span class="pill mn">🏆 ${d.prs} récord${d.prs>1?'s':''}</span>`:''}</div>`;
+  else if(p.kind==='post') body=`<b>${esc(w.name)}</b>${fb(w)}${extra}`;
+  else if(p.kind==='badge'){ const b=BADGES.find(x=>x.id===d.id)||{e:'🏅',t:'una insignia'}; body=`${b.e} <b>${esc(w.name)}</b>${fb(w)} ${w.me?'has':'ha'} conseguido la insignia <b>${b.t}</b>`; }
+  else if(p.kind==='road'){ const r=ROAD.find(x=>x.id===d.id)||{e:'',t:'un paso'}; body= d.id==='r8'?`👑 <b>¡${esc(w.name.toUpperCase())} ${w.me?'HAS':'HA'} HECHO SU PRIMERA DOMINADA!</b>`:`${r.e} <b>${esc(w.name)}</b>${fb(w)} ${w.me?'avanzas':'avanza'} hacia la dominada: <b>${r.t}</b>`; }
   else if(p.kind==='answer') body=`<div class="tiny">${w.me?'TU RESPUESTA':esc(w.name.toUpperCase())+' RESPONDIÓ'} · ${esc(QUESTIONS[d.q]||'')}</div><div class="mt" style="font-size:16px">${esc(p.text||'')}</div>`;
   const rs=(ui.soc.reactions||[]).filter(r=>r.post_id===p.id), mine=rs.find(r=>r.user_id===USER.id), reps=(ui.soc.replies||[]).filter(r=>r.post_id===p.id), open=ui.openPost===p.id;
   return `<div class="card" style="padding:14px">
@@ -690,17 +772,17 @@ function postHtml(p){
     <div class="row mt" style="gap:6px">${['💖','🔥','👏'].map(e=>{ const n=rs.filter(r=>r.emoji===e).length; return `<button class="pill ${mine&&mine.emoji===e?'pk':''}" style="padding:6px 10px;font-size:14px${mine&&mine.emoji===e?';outline:2px solid var(--pink)':''}" data-a="react" data-v="${p.id}" data-e="${e}">${e}${n?' '+n:''}</button>`; }).join('')}
       <button class="link" style="margin-left:auto;font-size:13px" data-a="openPost" data-v="${p.id}">💬 ${reps.length?reps.length+' ':''}Responder</button></div>
     ${reps.length||open?`<div style="margin-top:10px;padding-left:10px;border-left:3px solid var(--line)">${reps.map(r=>{ const x=who(r.user_id); return `<div style="padding:4px 0" class="row"><span style="align-self:flex-start">${avHtml(x,26)}</span><div><b>${esc(x.name)}</b> <span class="tiny">${fmtAgo(r.created_at)}</span><div>${esc(r.text)}</div></div></div>`; }).join('')}
-      ${open?`<form class="row mt" data-reply="${p.id}" style="gap:6px"><input class="field" name="t" placeholder="Escribe algo bonito…" maxlength="300" autocomplete="off" style="padding:10px 12px;font-size:15px"><button class="btn sm" type="submit">➤</button></form>`:''}</div>`:''}
+      ${open?`<form class="row mt" data-reply="${p.id}" style="gap:6px"><input class="field" name="t" placeholder="Escribe algo bonito…" maxlength="300" autocomplete="off" style="padding:10px 12px;font-size:15px"><button class="btn sm" type="submit" aria-label="Enviar">${ic('send')}</button></form>`:''}</div>`:''}
   </div>`;
 }
 function cheerBanner(){
   const s=ui.soc; if(!s||!s.loaded) return ''; const c=(s.cheers||[]).find(x=>!x.read_at); if(!c) return '';
   const w=who(c.from_user), more=s.cheers.filter(x=>!x.read_at).length-1;
-  return `<div class="card" style="background:linear-gradient(135deg,#FFF0F7,#F1E9FF);border:2px solid var(--line)"><div class="row">${avHtml(w,48)}<div class="grow"><div class="tiny">💌 ${esc(w.name).toUpperCase()} TE MANDA ÁNIMO</div><div class="name" style="font-size:18px">${esc(c.text)}</div></div></div>
-    <div class="row mt" style="gap:8px"><button class="btn sm" data-a="readCheer" data-v="${c.id}">Gracias 💖</button><button class="btn sm ghost" data-a="cheerTo" data-v="${c.from_user}">Devolver ánimo</button>${more>0?`<span class="tiny">+${more} más</span>`:''}</div></div>`;
+  return `<div class="card" style="background:var(--accent-t);border:1px solid var(--accent-t2)"><div class="row">${avHtml(w,48)}<div class="grow"><div class="tiny">💌 ${esc(w.name).toUpperCase()} TE MANDA ÁNIMO</div><div class="name" style="font-size:18px">${esc(c.text)}</div></div></div>
+    <div class="row mt" style="gap:8px"><button class="btn sm" data-a="readCheer" data-v="${c.id}">Gracias</button><button class="btn sm ghost" data-a="cheerTo" data-v="${c.from_user}">Devolver ánimo</button>${more>0?`<span class="tiny">+${more} más</span>`:''}</div></div>`;
 }
 function viewAmigas(){
-  const s=ui.soc, H=header('Feed 💞','Tu gente GirlGym');
+  const s=ui.soc, H=header('Feed','Tu gente GirlGym');
   if(!SB||!USER) return `<div class="wrap">${H}<div class="card soft center"><span class="big-emo">💞</span><h3>Tu feed GirlGym</h3><p class="muted">Cuando conectes tu cuenta podrás publicar tus entrenos con foto, seguir a tus amigas y mandaros ánimo.</p></div></div>`;
   if(!s||!s.loaded) return `<div class="wrap">${H}<div class="card center"><span class="big-emo" style="animation:pulse 1.2s infinite">💞</span><p class="muted">Cargando…</p></div></div>`;
   if(s.err&&!s.me) return `<div class="wrap">${H}<div class="card center"><span class="big-emo">🙈</span><p class="muted">No he podido cargar el feed</p>${s.errMsg?`<p class="tiny mt" style="word-break:break-word;background:#FFF3F7;padding:10px;border-radius:12px;text-align:left">Detalle: ${esc(s.errMsg)}</p><p class="tiny mt">📸 Haz captura de esto y mándasela a quien te ayuda con la app</p>`:''}<button class="btn sm mt" data-a="socReload">Reintentar</button></div></div>`;
@@ -708,44 +790,44 @@ function viewAmigas(){
   const wk=weekStart(Date.now()), qi=weekIdx()%QUESTIONS.length, myAns=s.posts.find(p=>p.kind==='answer'&&p.user_id===USER.id&&(p.data||{}).q===qi&&Date.parse(p.created_at)>=wk);
   const open=!!ui.colOpen;
   return `<div class="wrap">${H}
-    ${!s.me.username?`<div class="card" style="border:2px solid var(--pink)"><div class="row"><span style="font-size:30px">✨</span><div class="grow"><h3 style="margin:0">Elige tu nombre de usuario</h3><div class="tiny">Así tus amigas te encuentran fácil: @tunombre</div></div></div>
+    ${!s.me.username?`<div class="card" style="border:2px solid var(--pink)"><div class="row"><span style="font-size:30px"></span><div class="grow"><h3 style="margin:0">Elige tu nombre de usuario</h3><div class="tiny">Así tus amigas te encuentran fácil: @tunombre</div></div></div>
       <form id="userForm" class="row mt" style="gap:6px"><input class="field" name="u" value="${esc(ui.userDraft||suggestUser(S.profile.name))}" maxlength="21" autocapitalize="off" autocomplete="off"><button class="btn sm" type="submit">Guardar</button></form>
       <p class="tiny mt">3–20 letras, números, punto o guion bajo. Sin espacios.</p></div>`:''}
     ${cheerBanner()}
     ${inc.map(f=>`<div class="card soft"><div class="row">${avHtml(who(f.id))}<div class="grow"><div class="name">${esc(f.name)}</div><div class="tiny">${f.username?'@'+esc(f.username)+' · ':''}Quiere seguirte en GirlGym</div></div></div>
-      <div class="row mt" style="gap:8px"><button class="btn sm" data-a="acceptF" data-v="${f.fid}">Aceptar 💖</button><button class="btn sm ghost" data-a="removeF" data-v="${f.fid}">Ahora no</button></div></div>`).join('')}
-    <button class="card row" style="width:100%;text-align:left;gap:12px" data-a="compose">${avHtml(who(USER.id),44)}<div class="grow muted">¿Qué quieres compartir hoy? ✨</div><span class="btn sm">📸</span></button>
-    <div class="card" style="padding:14px"><div class="row between" data-a="toggleCol" style="cursor:pointer"><div><div class="name">👯‍♀️ Mis GirlGym colleagues · ${acc.length}</div><div class="tiny">${s.me.username?`Tú eres <b style="color:var(--pink-d)">@${esc(s.me.username)}</b> · `:''}<span style="color:var(--pink-d)">${open?'Ocultar ▴':'Gestionar ▾'}</span></div></div><div class="row" style="gap:2px">${acc.slice(0,4).map(f=>avHtml(who(f.id),28)).join('')}</div></div>
-      ${open?`<div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn sm lila" data-a="shareCode">📤 Invitar</button><button class="btn sm ghost" data-a="addFriend">＋ Añadir amiga</button><button class="btn sm ghost" data-a="profile">👤 Mi perfil</button></div>
-      ${acc.map(f=>{ const n=s.posts.filter(p=>p.user_id===f.id&&p.kind==='workout'&&Date.parse(p.created_at)>=wk).length; return `<div class="item"><button data-a="friendMenu" data-v="${f.fid}" aria-label="Opciones de ${esc(f.name)}" style="padding:0">${avHtml(who(f.id))}</button><div class="grow" data-a="friendMenu" data-v="${f.fid}" style="cursor:pointer"><div class="name">${esc(f.name)} <span class="tiny">${f.username?'@'+esc(f.username):''} ⋯</span></div><div class="tiny">${n?`💪 ${n} entreno${n>1?'s':''} esta semana`:'Aún sin entrenos esta semana'}</div></div><button class="btn sm" data-a="cheerTo" data-v="${f.id}">💌</button></div>`; }).join('')}
+      <div class="row mt" style="gap:8px"><button class="btn sm" data-a="acceptF" data-v="${f.fid}">Aceptar</button><button class="btn sm ghost" data-a="removeF" data-v="${f.fid}">Ahora no</button></div></div>`).join('')}
+    <button class="card row" style="width:100%;text-align:left;gap:12px" data-a="compose">${avHtml(who(USER.id),44)}<div class="grow muted">¿Qué quieres compartir hoy?</div><span class="btn sm" aria-hidden="true">${ic('camera')}</span></button>
+    <div class="card" style="padding:14px"><div class="row between" data-a="toggleCol" style="cursor:pointer"><div><div class="name">Mis GirlGym colleagues · ${acc.length}</div><div class="tiny">${s.me.username?`Tú eres <b style="color:var(--pink-d)">@${esc(s.me.username)}</b> · `:''}<span style="color:var(--pink-d)">${open?'Ocultar ▴':'Gestionar ▾'}</span></div></div><div class="row" style="gap:2px">${acc.slice(0,4).map(f=>avHtml(who(f.id),28)).join('')}</div></div>
+      ${open?`<div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn sm lila" data-a="shareCode">${ic('share')} Invitar</button><button class="btn sm ghost" data-a="addFriend">${ic('plus')} Añadir amiga</button><button class="btn sm ghost" data-a="profile">${ic('user')} Mi perfil</button></div>
+      ${acc.map(f=>{ const n=s.posts.filter(p=>p.user_id===f.id&&p.kind==='workout'&&Date.parse(p.created_at)>=wk).length; return `<div class="item"><button data-a="friendMenu" data-v="${f.fid}" aria-label="Opciones de ${esc(f.name)}" style="padding:0">${avHtml(who(f.id))}</button><div class="grow" data-a="friendMenu" data-v="${f.fid}" style="cursor:pointer"><div class="name">${esc(f.name)}${fb(who(f.id))} <span class="tiny">${f.username?'@'+esc(f.username):''} ⋯</span></div><div class="tiny">${n?`💪 ${n} entreno${n>1?'s':''} esta semana`:'Aún sin entrenos esta semana'}</div></div><button class="btn sm" data-a="cheerTo" data-v="${f.id}">💌</button></div>`; }).join('')}
       ${out.map(f=>`<div class="item">${avHtml(who(f.id))}<div class="grow"><div class="name">${esc(f.name)}</div><div class="tiny">⏳ Solicitud enviada</div></div><button class="btn sm ghost" data-a="cancelF" data-v="${f.fid}">Cancelar</button></div>`).join('')}
       ${!acc.length&&!out.length?'<p class="muted mt">Invita a tus amigas: que te busquen por tu @usuario 💖</p>':''}`:''}</div>
-    <div class="card" style="background:linear-gradient(135deg,#FF7DB4,#C49BFF);color:#fff"><div class="tiny" style="color:#fff">PREGUNTA DE LA SEMANA</div><h3 style="margin-top:4px;font-size:18px">${curQ()}</h3>
-      ${myAns?`<p class="mt" style="opacity:.95">Tu respuesta: <b>${esc(myAns.text)}</b></p>`:`<form id="answerForm" class="row mt" style="gap:6px"><input class="field" name="t" placeholder="Tu respuesta…" maxlength="300" autocomplete="off"><button class="btn sm white" type="submit">➤</button></form>`}</div>
-    <div class="row between mt2" style="margin-bottom:10px"><h3 style="margin:0">Feed</h3><button class="link" data-a="socReload">↻ Actualizar</button></div>
-    ${s.posts.length?s.posts.map(postHtml).join(''):'<p class="muted center">Aquí saldrán tus publicaciones y las de tus colleagues ✨</p>'}
+    <div class="card" style="background:var(--plum);color:#fff;border-color:var(--plum)"><div class="tiny" style="color:#fff">PREGUNTA DE LA SEMANA</div><h3 style="margin-top:4px;font-size:18px">${curQ()}</h3>
+      ${myAns?`<p class="mt" style="opacity:.95">Tu respuesta: <b>${esc(myAns.text)}</b></p>`:`<form id="answerForm" class="row mt" style="gap:6px"><input class="field" name="t" placeholder="Tu respuesta…" maxlength="300" autocomplete="off"><button class="btn sm white" type="submit" aria-label="Enviar">${ic('send')}</button></form>`}</div>
+    <div class="row between mt2" style="margin-bottom:10px"><h3 style="margin:0">Feed</h3><button class="link" data-a="socReload">${ic('refresh','width:15px;height:15px')} Actualizar</button></div>
+    ${s.posts.length?s.posts.map(postHtml).join(''):'<p class="muted center">Aquí saldrán tus publicaciones y las de tus colleagues</p>'}
   </div>`;
 }
 function composer(wo){
   ui.comp={wo:wo||null, img:null};
-  modal(`${wo?`<span class="big-emo">📣</span><h2 class="center">¡A presumir! 💖</h2>`:`<h2>Nueva publicación ✨</h2>`}
+  modal(`${wo?`<span class="big-emo">📣</span><h2 class="center">¡A presumir!</h2>`:`<h2>Nueva publicación</h2>`}
     ${wo?`<div class="row mt" style="gap:6px;flex-wrap:wrap;justify-content:center"><span class="pill pk">🏋️‍♀️ ${esc(wo.title)}</span><span class="pill">⏱️ ${wo.min} min</span><span class="pill">✅ ${wo.sets} series</span>${wo.prs?`<span class="pill mn">🏆 ${wo.prs}</span>`:''}</div>`:''}
     <textarea class="field mt2" id="compText" rows="3" maxlength="500" placeholder="${wo?'¿Cómo te has sentido? (ej: ¡hoy me he colgado 30 s! 🙌)':'Escribe algo para tus colleagues…'}" style="resize:none;font-family:inherit"></textarea>
     <div id="compImg" class="mt"></div>
-    <button class="btn ghost mt" data-a="compPhoto">📸 Añadir foto</button>
-    <button class="btn mt" data-a="compPost">Publicar 💞</button>
+    <button class="btn ghost mt" data-a="compPhoto">${ic('camera')} Añadir foto</button>
+    <button class="btn mt" data-a="compPost">Publicar</button>
     <p class="tiny center mt">Solo lo verán tus GirlGym colleagues 🔒</p>`);
 }
 async function publishComposer(btn){
   const c=ui.comp, text=($('#compText')?.value||'').trim();
-  if(!c.wo && !text && !c.img){ toast('Escribe algo o añade una foto ✨'); return; }
+  if(!c.wo && !text && !c.img){ toast('Escribe algo o añade una foto'); return; }
   btn.disabled=true; btn.textContent='Publicando…';
   try{
     const id=uuid(), data=c.wo?{...c.wo}:{};
     if(c.img){ const path=`${USER.id}/${id}.jpg`, blob=await (await fetch(c.img)).blob(); const up=await SB.storage.from('feed').upload(path, blob, {contentType:'image/jpeg'}); if(up.error) throw up.error; data.img=path; }
     const r=await SB.from('posts').insert({id, user_id:USER.id, kind:c.wo?'workout':'post', text:text||null, data}); if(r.error) throw r.error;
     closeModal(); confetti(30); addXP(15); save(); toast('💞 ¡Publicado! +15 XP'); ui.tab='amigas'; ui.soc={...(ui.soc||{}),loaded:false}; render(); loadSocial();
-  }catch(e){ console.warn(e); btn.disabled=false; btn.textContent='Publicar 💞'; toast('⚠️ No se pudo publicar: '+errText(e).slice(0,80)); }
+  }catch(e){ console.warn(e); btn.disabled=false; btn.textContent='Publicar'; toast('⚠️ No se pudo publicar: '+errText(e).slice(0,80)); }
 }
 function profileModal(){
   const me=ui.soc.me, w=who(USER.id);
@@ -761,7 +843,7 @@ function cheerModal(id){
   const w=who(id);
   modal(`<span class="big-emo">💌</span><h2 class="center">Ánimo para ${esc(w.name)}</h2>
     <div class="row mt2" style="flex-wrap:wrap;gap:8px;justify-content:center">${CHEERS.map(c=>`<button class="pill pk" style="padding:10px 14px;font-size:15px" data-a="sendCheer" data-v="${id}" data-t="${esc(c)}">${c}</button>`).join('')}</div>
-    <form id="cheerForm" data-to="${id}" class="row mt2" style="gap:6px"><input class="field" name="t" placeholder="O escribe tu mensaje…" maxlength="200" autocomplete="off"><button class="btn sm" type="submit">➤</button></form>`);
+    <form id="cheerForm" data-to="${id}" class="row mt2" style="gap:6px"><input class="field" name="t" placeholder="O escribe tu mensaje…" maxlength="200" autocomplete="off"><button class="btn sm" type="submit" aria-label="Enviar">${ic('send')}</button></form>`);
 }
 async function sendCheer(to, text){
   text=String(text||'').trim(); if(!text) return;
@@ -773,14 +855,14 @@ async function sendCheer(to, text){
 /* ---------- Vídeo de cómo se hace un ejercicio ---------- */
 function exVideoModal(id){
   const e=ex(id), q=encodeURIComponent(`cómo hacer ${e.name} técnica correcta`);
-  modal(`<div class="row"><div class="emo">${e.emoji}</div><h2 style="margin:0">${esc(e.name)}</h2></div>
+  modal(`<div class="row"><div class="emo">${exIcon(e)}</div><h2 style="margin:0">${esc(e.name)}</h2></div>
     ${e.video?`<div class="mt" style="aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000"><iframe width="100%" height="100%" style="border:0" src="https://www.youtube-nocookie.com/embed/${e.video}" title="Cómo se hace ${esc(e.name)}" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
       <button class="link mt" style="font-size:13px;color:var(--ink-3)" data-a="changeExVid" data-id="${id}">Cambiar vídeo</button>`
     :`<p class="muted mt">Mira un vídeo cortito de la técnica antes de empezar 👀</p>
-      <a class="btn lila mt" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">🔎 Buscar vídeos en YouTube</a>
+      <a class="btn lila mt" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">${ic('search')} Buscar vídeos en YouTube</a>
       <p class="tiny mt2">¿HAS ENCONTRADO UNO QUE TE GUSTA? GUÁRDALO Y SALDRÁ AQUÍ DIRECTAMENTE</p>
       <div class="row mt" style="gap:6px"><input class="field" id="exVidIn" placeholder="Pega el enlace de YouTube" inputmode="url" autocomplete="off"><button class="btn sm" data-a="saveExVid" data-id="${id}">Guardar</button></div>`}
-    ${SB&&USER?`<button class="btn ghost mt2" data-a="askGlowEx" data-id="${id}">💬 Pregúntale a Glow cómo se hace</button>`:''}`);
+    ${SB&&USER?`<button class="btn ghost mt2" data-a="askGlowEx" data-id="${id}">${ic('chat')} Pregúntale a Glow cómo se hace</button>`:''}`);
 }
 
 /* ---------- "Hoy no me apetece" ---------- */
@@ -788,11 +870,11 @@ const ytId = u => { const m=String(u).match(/(?:youtu\.be\/|[?&]v=|shorts\/|embe
 function mehModal(){
   ui.wi=((ui.wi??Math.floor(Math.random()*WOMEN.length))+1)%WOMEN.length;
   const w=WOMEN[ui.wi], vids=S.videos||[], v=vids.length?vids[Math.floor(Math.random()*vids.length)]:null;
-  modal(`<h2>Te entiendo 💖</h2><p class="muted">Nos pasa a todas. Mira esto un momentito:</p>
+  modal(`<h2>Te entiendo</h2><p class="muted">Nos pasa a todas. Mira esto un momentito:</p>
     ${v?`<div class="mt" style="aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000"><iframe width="100%" height="100%" style="border:0" src="https://www.youtube-nocookie.com/embed/${v.id}" title="Vídeo de motivación" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`:''}
     <div class="card soft mt"><div class="row"><span style="font-size:36px">${w.e}</span><div class="grow"><div class="name">${w.n}</div><div class="tiny">${w.s}</div></div></div>
       <p class="mt">${w.t}</p>
-      <div class="row mt between"><a class="btn sm lila" href="https://www.youtube.com/results?search_query=${encodeURIComponent(w.q)}" target="_blank" rel="noopener">▶ Ver sus vídeos</a><button class="link" data-a="meh">Otra mujer 🔄</button></div></div>
+      <div class="row mt between"><a class="btn sm lila" href="https://www.youtube.com/results?search_query=${encodeURIComponent(w.q)}" target="_blank" rel="noopener">${ic('play')} Ver sus vídeos</a><button class="link" data-a="meh">Otra mujer 🔄</button></div></div>
     <p class="tiny mt2">¿QUÉ TE APETECE HACER?</p>
     <button class="opt" data-a="mehGo" data-v="mini"><span style="font-size:28px">🌱</span><div><div class="name">Solo 5 minutos</div><div class="tiny">Si luego quieres parar, paras. Trato hecho.</div></div></button>
     <button class="opt" data-a="mehGo" data-v="soft"><span style="font-size:28px">🌸</span><div><div class="name">Modo suave</div><div class="tiny">1 serie menos y sin subir peso</div></div></button>
@@ -815,26 +897,46 @@ function cycleSetup(){
     <div class="row between mt"><div><div class="name">Días de regla</div></div>
       <div class="stp" style="width:120px"><button data-a="csAdj" data-f="plen" data-v="-1">−</button><input value="${s2.plen}" readonly><button data-a="csAdj" data-f="plen" data-v="1">+</button></div></div>
     <p class="tiny mt">Con cada regla que marques, la app aprende tu ciclo real.</p>`}
-    <button class="btn mt2" data-a="csSave">Guardar ✨</button>
+    <button class="btn mt2" data-a="csSave">Guardar</button>
     ${c.on?`<button class="link" style="display:block;margin:16px auto 0;color:var(--ink-3)" data-a="csOff">Desactivar seguimiento del ciclo</button>`:''}`);
 }
 function cycleCard(){
   const c=cyc();
-  if(!c.on){ if(c.asked) return ''; return `<div class="card soft"><div class="row"><span style="font-size:30px">🌙</span><div class="grow"><h3 style="margin:0">¿Tenemos en cuenta tu ciclo?</h3><div class="muted">Consejos según tu fase y modo suave cuando lo necesites.</div></div></div>
+  if(!c.on){ if(c.asked) return ''; return `<div class="card soft"><div class="row"><div class="emo">${ic('moon')}</div><div class="grow"><h3 style="margin:0">¿Tenemos en cuenta tu ciclo?</h3><div class="muted">Consejos según tu fase y modo suave cuando lo necesites.</div></div></div>
     <div class="row mt" style="gap:8px"><button class="btn sm lila" data-a="cycleSetup">Sí, me interesa</button><button class="btn sm ghost" data-a="cycleNo">Ahora no</button></div></div>`; }
   if(c.hormonal) return '';
   const inf=cycleInfo();
-  if(!inf) return `<div class="card"><div class="row"><span style="font-size:30px">🌙</span><div class="grow"><div class="name">Marca tu última regla</div><div class="muted">Para saber en qué fase estás.</div></div></div><button class="btn sm lila mt" data-a="cycleSetup">Configurar</button></div>`;
+  if(!inf) return `<div class="card"><div class="row"><div class="emo">${ic('moon')}</div><div class="grow"><div class="name">Marca tu última regla</div><div class="muted">Para saber en qué fase estás.</div></div></div><button class="btn sm lila mt" data-a="cycleSetup">Configurar</button></div>`;
   const P=PHASES[inf.ph], tip=P.tips[(inf.day+new Date().getDate())%P.tips.length];
   return `<div class="card"><div class="row between"><div class="tiny">MI CICLO</div><button class="pill pk" data-a="periodToday">🩸 Me ha venido hoy</button></div>
     <div class="row mt"><span style="font-size:34px">${P.e}</span><div class="grow"><div class="name">Día ${inf.day} · ${P.n}</div><div class="tiny">${inf.ph==='tarde'?`Se esperaba hace ${-inf.next+1} día${-inf.next+1===1?'':'s'}`:inf.ph==='menstrual'?'Cuídate mucho 💖':`Próxima regla en ~${inf.next} día${inf.next===1?'':'s'}`}</div></div></div>
-    <div class="hint mt" style="background:var(--lila-l);color:#5B3AA6">💡 ${tip}</div></div>`;
+    <div class="hint mt" style="background:var(--plum-t);color:var(--plum)">💡 ${tip}</div></div>`;
+}
+
+/* ---------- Guía para nuevas socias ---------- */
+const GUIDE=[
+  {i:'heart', t:'Bienvenida a GirlGym', d:'Un sitio para entrenar a tu ritmo, ver cómo progresas y rodearte de chicas que te animan. Sin agobios y sin comparaciones.'},
+  {i:'home', t:'Hoy: una sola cosa', d:'Cada día te decimos qué toca. Pulsa <b>Empezar</b>, marca cada serie y el descanso se pone solo. ¿Te llaman a mitad? Usa la <b>pausa</b>. ¿Hoy no te apetece? También hay plan para eso.'},
+  {i:'calendar', t:'Tu plan, a tu medida', d:'Elige qué días entrenas y repartimos la semana por ti. Puedes cambiar ejercicios, series y repeticiones, y ver un <b>vídeo de cómo se hace</b> cada ejercicio.'},
+  {i:'trophy', t:'Retos que se notan', d:'Paso a paso hacia tu primera dominada: cada vez aguantarás más en la barra. Ganas XP, subes de nivel, desbloqueas insignias y ves tu evolución en <b>Yo</b>.'},
+  {i:'users', t:'Tu gente', d:'En <b>Feed</b> compartes tus entrenos con foto, respondes la pregunta de la semana y mandas ánimos. La fundadora de GirlGym ya es tu amiga: ¡salúdala!'},
+  {i:'chat', t:'Dudas y bienestar', d:'Pregunta a <b>Glow</b>, la coach, cómo se hace un ejercicio o por cuál cambiarlo. Si quieres, la app puede tener en cuenta tu ciclo para adaptar consejos.'},
+];
+function guideModal(i=0){
+  ui.guideI=i; const g=GUIDE[i], last=i===GUIDE.length-1;
+  modal(`<div class="center" style="padding:6px 4px 0">
+    <div class="big-emo" style="color:var(--accent)">${ic(g.i,'width:30px;height:30px')}</div>
+    <h2>${g.t}</h2><p class="muted mt" style="font-size:15px;line-height:1.55">${g.d}</p>
+    <div class="guide-dots">${GUIDE.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div></div>
+    <div class="row mt2" style="gap:10px">${i>0?`<button class="btn ghost" style="flex:1" data-a="guideGo" data-v="${i-1}">Atrás</button>`:''}
+      <button class="btn" style="flex:2" data-a="${last?'guideEnd':'guideGo'}" data-v="${i+1}">${last?'¡A entrenar!':'Siguiente'}</button></div>
+    ${!last?'<button class="link" style="display:block;margin:14px auto 0;color:var(--ink-3)" data-a="guideEnd">Saltar la guía</button>':''}`);
 }
 
 /* ---------- Registro / identificación ---------- */
 function viewAuth(){
   const a=ui.auth, reg=a.mode==='signup', rec=a.mode==='forgot';
-  const intro = rec ? 'Escribe tu email y te mandamos un enlace para crear una contraseña nueva.' : reg ? 'Crea tu cuenta y tus entrenos se guardarán en la nube ☁️' : '¡Hola de nuevo! Entra para seguir brillando ✨';
+  const intro = rec ? 'Escribe tu email y te mandamos un enlace para crear una contraseña nueva.' : reg ? 'Crea tu cuenta y tus entrenos se guardarán en la nube ☁️' : '¡Hola de nuevo! Entra para seguir entrenando';
   if(!CLOUD) return `<div class="wrap onb"><span class="big-emo">💖</span><h1 class="center" style="font-size:34px">GirlGym</h1>
     <div class="hint mt2">⚙️ Las cuentas aún no están activadas: falta conectar la nube (Supabase) en <b>config.js</b>.</div>
     <p class="muted center mt">Mientras tanto puedes usar la app sin cuenta. Tus datos se quedan en este móvil y podrás pasarlos a tu cuenta más adelante.</p>
@@ -845,13 +947,13 @@ function viewAuth(){
     <form id="authForm" class="mt2" novalidate>
       ${reg?`<input class="field" name="name" placeholder="Tu nombre" autocomplete="given-name" value="${esc(a.name)}">`:''}
       <input class="field ${reg?'mt':''}" name="email" type="email" placeholder="Tu email" autocomplete="email" inputmode="email" autocapitalize="off" value="${esc(a.email)}">
-      ${rec?'':`<div class="pw mt"><input class="field" id="pwIn" name="password" type="password" placeholder="${reg?'Crea una contraseña (mín. 8)':'Contraseña'}" autocomplete="${reg?'new-password':'current-password'}"><button type="button" class="eye" data-a="authShow" aria-label="Mostrar u ocultar contraseña">👁️</button></div>`}
+      ${rec?'':`<div class="pw mt"><input class="field" id="pwIn" name="password" type="password" placeholder="${reg?'Crea una contraseña (mín. 8)':'Contraseña'}" autocomplete="${reg?'new-password':'current-password'}"><button type="button" class="eye" data-a="authShow" aria-label="Mostrar u ocultar contraseña">${ic('eye')}</button></div>`}
       ${a.err?`<div class="hint err mt">${esc(a.err)}</div>`:''}
       ${a.msg?`<div class="hint up mt">${esc(a.msg)}</div>`:''}
-      <button class="btn mt2" type="submit" ${a.busy?'disabled':''}>${a.busy?'Un momento…':rec?'Enviar enlace 💌':reg?'Crear mi cuenta ✨':'Entrar 💖'}</button>
+      <button class="btn mt2" type="submit" ${a.busy?'disabled':''}>${a.busy?'Un momento…':rec?'Enviar enlace':reg?'Crear mi cuenta':'Entrar'}</button>
     </form>
     <p class="center mt2">${rec?`<button class="link" data-a="authMode" data-v="login">← Volver a entrar</button>`:!reg?`<button class="link" data-a="authMode" data-v="forgot">¿Olvidaste tu contraseña?</button>`:''}</p>
-    <p class="tiny center mt2">🔒 Tus datos y fotos son privados: solo tú puedes verlos.</p>
+    <p class="tiny center mt2">Tus datos y fotos son privados.</p>
   </div>`;
 }
 async function submitAuth(form){
@@ -879,8 +981,8 @@ async function submitAuth(form){
 }
 function newPasswordModal(){
   modal(`<span class="big-emo">🔑</span><h2 class="center">Nueva contraseña</h2>
-    <form id="pwForm" class="mt"><div class="pw"><input class="field" id="pwIn" name="password" type="password" placeholder="Mínimo 8 caracteres" autocomplete="new-password"><button type="button" class="eye" data-a="authShow" aria-label="Mostrar u ocultar contraseña">👁️</button></div>
-    <button class="btn mt2" type="submit">Guardar contraseña ✨</button></form>`);
+    <form id="pwForm" class="mt"><div class="pw"><input class="field" id="pwIn" name="password" type="password" placeholder="Mínimo 8 caracteres" autocomplete="new-password"><button type="button" class="eye" data-a="authShow" aria-label="Mostrar u ocultar contraseña">${ic('eye')}</button></div>
+    <button class="btn mt2" type="submit">Guardar contraseña</button></form>`);
 }
 
 /* ---------- Onboarding ---------- */
@@ -895,23 +997,23 @@ function viewOnb(){
      <p class="tiny mt2">TU NOMBRE DE USUARIO</p>
      <div class="row mt" style="gap:0"><span class="f" style="font-size:22px;color:var(--pink-d);padding:0 6px 0 2px">@</span><input class="field" id="onbUser" value="${esc(d.username||suggestUser(d.name))}" maxlength="20" autocapitalize="off" autocomplete="off"></div>
      <p class="tiny mt">3–20 letras, números, punto o _ · Tus amigas te buscarán así</p>
-     <button class="btn mt2" data-a="onbProfile">Siguiente ✨</button>
+     <button class="btn mt2" data-a="onbProfile">Siguiente</button>
      <p class="tiny center mt2">${ui.onb+1} / ${ids.length}</p></div>`;
   const steps=[
     `<span class="big-emo">💖</span><h1 class="center" style="font-size:30px">¡Hola! Soy GirlGym</h1>
      <p class="muted center mt">Vamos a por tu <b>primera dominada</b>, paso a pasito y sin agobios.</p>
      <p class="muted center mt">¿Cómo te llamo?</p>
      <input class="field mt" id="onbName" placeholder="Tu nombre" value="${esc(d.name)}" autocomplete="off">
-     <button class="btn mt2" data-a="onbNext">Siguiente ✨</button>`,
+     <button class="btn mt2" data-a="onbNext">Siguiente</button>`,
     `<span class="big-emo">🗓️</span><h1 class="center">¿Qué días entrenas?</h1>
      <p class="muted center mt">Toca para elegir. Lo podrás cambiar cuando quieras.</p>
      <div class="days mt2">${DAYS.map(x=>`<button class="day ${d.days.includes(x)?'on':''}" data-a="onbDay" data-v="${x}">${DL[x]}</button>`).join('')}</div>
      <p class="tiny center mt">Recomendado: 3 días con descanso entre medias 💤</p>
-     <button class="btn mt2" data-a="onbNext" ${d.days.length?'':'disabled style="opacity:.5"'}>Siguiente ✨</button>`,
+     <button class="btn mt2" data-a="onbNext" ${d.days.length?'':'disabled style="opacity:.5"'}>Siguiente</button>`,
     `<span class="big-emo">👑</span><h1 class="center">¿Dónde estás ahora?</h1>
      <p class="muted center mt">Para empezar tu camino a la dominada en el punto justo.</p>
      ${[['🌱','Aún me cuesta colgarme de la barra'],['🦋','Me cuelgo bien, pero no consigo subir'],['💫','Ya hago negativas o con banda']].map((o,i)=>`<button class="opt ${d.lvl===i?'on':''}" data-a="onbLvl" data-v="${i}"><span style="font-size:28px">${o[0]}</span><span class="name">${o[1]}</span></button>`).join('')}
-     <button class="btn mt2" data-a="onbDone">¡Empezar! 💪</button>`
+     <button class="btn mt2" data-a="onbDone">Empezar</button>`
   ];
   const idx={name:0,days:1,level:2}[cur];
   return `<div class="wrap onb">${steps[idx]}<p class="tiny center mt2">${ui.onb+1} / ${ids.length}</p></div>`;
@@ -937,12 +1039,12 @@ function viewHoy(){
   const restToday=S.rest&&S.rest[dayKey(Date.now())];
   if(restToday && !doneToday) main=`<div class="card hero"><span class="big-emo">💤</span><h2 class="center">Hoy descansas</h2><p class="muted center">Has escuchado a tu cuerpo, y eso también es entrenar 💖 Mañana más.</p><button class="btn white mt2" data-a="pickDay">Al final sí me apetece</button></div>`;
   else if(doneToday) main=`<div class="card hero"><span class="big-emo">🌟</span><h2 class="center">¡Entreno hecho hoy!</h2><p class="muted center">Descansa, hidrátate y siéntete orgullosa 💖</p>${pl?'':''}</div>`;
-  else if(pl && pl.items.length) main=`<div class="card hero"><div class="tiny">HOY TOCA</div><h2 style="font-size:26px;margin:4px 0 2px">${esc(pl.title)}</h2><p class="muted">${pl.items.length} ejercicios · ~${Math.round(pl.items.reduce((a,i)=>a+i.sets,0)*2.5)} min</p><button class="btn white mt2" data-a="start" data-v="${today}">▶ Empezar entreno</button><button class="link center" style="display:block;margin:14px auto 0;color:#fff" data-a="meh">Hoy no me apetece 🫠</button></div>`;
+  else if(pl && pl.items.length) main=`<div class="card hero"><div class="tiny">HOY TOCA</div><h2 style="font-size:26px;margin:4px 0 2px">${esc(pl.title)}</h2><p class="muted">${pl.items.length} ejercicios · ~${Math.round(pl.items.reduce((a,i)=>a+i.sets,0)*2.5)} min</p><button class="btn white mt2" data-a="start" data-v="${today}">${ic('play')} Empezar entreno</button><button class="link center" style="display:block;margin:14px auto 0;color:#fff" data-a="meh">Hoy no me apetece</button></div>`;
   else main=`<div class="card hero"><span class="big-emo">💤</span><h2 class="center">Hoy toca descanso</h2><p class="muted center">Los músculos crecen descansando. ¡Tú tranqui!</p><button class="btn white mt2" data-a="pickDay">Quiero entrenar igualmente</button></div>`;
 
   const c=curChallenge(); let ch;
-  if(!c) ch=`<div class="card soft"><div class="row"><span style="font-size:30px">🎯</span><div class="grow"><h3 style="margin:0">Elige tu reto de la semana</h3><div class="muted">Tres opciones, tú decides.</div></div></div><button class="btn lila mt" data-a="chooseCh">Ver retos</button></div>`;
-  else { const pr=challengeProgress(c); ch=`<div class="card"><div class="row"><span style="font-size:30px">${pr.def.e}</span><div class="grow"><div class="tiny">RETO DE LA SEMANA ${c.done?'· ¡HECHO! ✅':''}</div><div class="name">${pr.def.t}</div></div></div><div class="bar mt"><i style="width:${pr.val/pr.def.goal*100}%"></i></div><div class="tiny mt" style="text-align:right">${Math.round(pr.val)}${pr.def.u||''} / ${pr.def.goal}${pr.def.u||''}</div></div>`; }
+  if(!c) ch=`<div class="card soft"><div class="row"><div class="emo">${ic('trophy')}</div><div class="grow"><h3 style="margin:0">Elige tu reto de la semana</h3><div class="muted">Tres opciones, tú decides.</div></div></div><button class="btn lila mt" data-a="chooseCh">Ver retos</button></div>`;
+  else { const pr=challengeProgress(c); ch=`<div class="card"><div class="row"><div class="emo">${ic('trophy')}</div><div class="grow"><div class="tiny">RETO DE LA SEMANA ${c.done?'· ¡HECHO! ✅':''}</div><div class="name">${pr.def.t}</div></div></div><div class="bar mt"><i style="width:${pr.val/pr.def.goal*100}%"></i></div><div class="tiny mt" style="text-align:right">${Math.round(pr.val)}${pr.def.u||''} / ${pr.def.goal}${pr.def.u||''}</div></div>`; }
 
   return `<div class="wrap">${header(`${hi}, ${esc(p.name)}!`, new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}))}
   ${cheerBanner()}
@@ -950,13 +1052,14 @@ function viewHoy(){
   ${cycleCard()}
   <div class="card" data-a="tab" data-v="logros" style="cursor:pointer">
     <div class="row between"><div class="tiny">CAMINO A LA DOMINADA</div><div class="pill pk">${roadDone}/${ROAD.length}</div></div>
-    <div class="row mt"><span style="font-size:30px">${next?next.e:'👑'}</span><div class="grow"><div class="name">${next?'Siguiente: '+next.t:'¡Lo conseguiste, reina! 👑'}</div>${next?`<div class="muted">${next.tip}</div>`:''}</div></div>
+    <div class="row mt"><div class="emo" style="color:var(--accent)">${ic('bar')}</div><div class="grow"><div class="name">${next?'Siguiente: '+next.t:'¡Lo conseguiste, reina! 👑'}</div>${next?`<div class="muted">${next.tip}</div>`:''}</div></div>
     <div class="bar mt"><i style="width:${roadDone/ROAD.length*100}%"></i></div>
   </div>
   ${ch}
-  <div class="card"><div class="row between"><div class="tiny">ESTA SEMANA</div><div class="pill">🔥 ${streak()} sem. seguidas</div></div>
+  <div class="card"><div class="row between"><div class="tiny">ESTA SEMANA</div><div class="pill">${ic('flame','width:14px;height:14px')} ${streak()} sem. seguidas</div></div>
     <div class="week">${DAYS.map(d=>{ const day=ws+((d+6)%7)*864e5; const done=wk.some(w=>new Date(w.start).getDay()===d); const rs=!done&&S.rest&&S.rest[dayKey(day)]; const isT=d===today; return `<div class="wd ${done?'done':p.days.includes(d)?'plan':''} ${isT?'today':''}">${DL[d]}<div class="dot">${done?'✓':rs?'💤':''}</div></div>`; }).join('')}</div>
   </div>
+  <button class="link center" style="display:flex;align-items:center;gap:6px;margin:8px auto 0;color:var(--ink-3)" data-a="guide">${ic('help','width:16px;height:16px')} ¿Cómo funciona GirlGym?</button>
   </div>`;
 }
 
@@ -970,32 +1073,33 @@ function viewPlan(){
       <div class="row between"><div class="grow" data-a="toggleDayCard" data-v="${d}" style="cursor:pointer" aria-expanded="${open}"><div class="tiny">${DN[d].toUpperCase()}</div>
         <h2 style="margin:2px 0">${esc(pl.title)}</h2>
         <div class="tiny">${pl.items.length} ejercicio${pl.items.length===1?'':'s'} · ~${mins} min · <span style="color:var(--pink-d)">${open?'Ocultar ▴':'Ver ejercicios ▾'}</span></div></div>
-      <button class="btn sm ghost" data-a="start" data-v="${d}" aria-label="Empezar entreno">▶</button></div>
-      ${!open?'':`<button class="link mt" style="font-size:13px" data-a="renameDay" data-v="${d}">✏️ Cambiar nombre</button>`+pl.items.map((it,i)=>{ const e=ex(it.exId); return `<div class="item"><div class="emo">${e.emoji}</div><div class="grow"><div class="name">${esc(e.name)} <button class="link" style="font-size:12px;margin-left:4px" data-a="exVideo" data-id="${e.id}">🎥 cómo se hace</button></div>
+      <button class="btn sm ghost" data-a="start" data-v="${d}" aria-label="Empezar entreno">${ic('play')}</button></div>
+      ${!open?'':`<button class="link mt" style="font-size:13px" data-a="renameDay" data-v="${d}">✏️ Cambiar nombre</button>`+pl.items.map((it,i)=>{ const e=ex(it.exId); return `<div class="item"><div class="emo">${exIcon(e)}</div><div class="grow"><div class="name">${esc(e.name)} <button class="link" style="font-size:12px;margin-left:4px" data-a="exVideo" data-id="${e.id}">${ic('video','width:14px;height:14px')} cómo se hace</button></div>
         <div class="row mt" style="gap:6px"><div class="stp" style="width:118px"><button data-a="planAdj" data-d="${d}" data-i="${i}" data-f="sets" data-v="-1">−</button><input value="${it.sets}" readonly><span class="u">ser</span><button data-a="planAdj" data-d="${d}" data-i="${i}" data-f="sets" data-v="1">+</button></div>
         <span class="tiny">×</span><div class="stp" style="width:110px"><button data-a="planAdj" data-d="${d}" data-i="${i}" data-f="reps" data-v="${e.kind==='time'?-5:-1}">−</button><input value="${it.reps}" readonly><span class="u">${e.kind==='time'?'s':'rep'}</span><button data-a="planAdj" data-d="${d}" data-i="${i}" data-f="reps" data-v="${e.kind==='time'?5:1}">+</button></div></div></div>
-        <div style="display:flex;flex-direction:column;gap:4px"><button class="x" data-a="planUp" data-d="${d}" data-i="${i}">↑</button><button class="x" data-a="planDel" data-d="${d}" data-i="${i}">✕</button></div></div>`; }).join('')+`
-      <button class="btn ghost mt" data-a="addEx" data-v="${d}">＋ Añadir ejercicio</button>`}
+        <div style="display:flex;flex-direction:column;gap:4px"><button class="x" data-a="planUp" data-d="${d}" data-i="${i}" aria-label="Subir">${ic('arrowUp')}</button><button class="x" data-a="planDel" data-d="${d}" data-i="${i}" aria-label="Quitar">${ic('x')}</button></div></div>`; }).join('')+`
+      <button class="btn ghost mt" data-a="addEx" data-v="${d}">${ic('plus')} Añadir ejercicio</button>`}
     </div>`;}).join('');
-  return `<div class="wrap">${header('Mi plan 🗓️','Toca un día para activarlo o quitarlo')+`<p class="tiny" style="margin:-6px 2px 10px">Con ${p.days.length} día${p.days.length>1?'s':''} tu semana es: <b>${(SPLITS[p.days.length]||[]).map(x=>tplById(x).title).join(' · ')}</b></p>`}
+  return `<div class="wrap">${header('Mi plan','Toca un día para activarlo o quitarlo')+`<p class="tiny" style="margin:-6px 2px 10px">Con ${p.days.length} día${p.days.length>1?'s':''} tu semana es: <b>${(SPLITS[p.days.length]||[]).map(x=>tplById(x).title).join(' · ')}</b></p>`}
     <div class="card"><div class="days">${DAYS.map(x=>`<button class="day ${p.days.includes(x)?'on':''}" data-a="toggleDay" data-v="${x}">${DL[x]}</button>`).join('')}</div></div>
     ${daysHtml || '<div class="card soft center muted">Elige al menos un día arriba ☝️</div>'}
-    <div class="card"><h3>📚 Mis ejercicios</h3><p class="muted">Añade los de tu tabla del gimnasio.</p>
+    <div class="card"><h3>Mis ejercicios</h3><p class="muted">Añade los de tu tabla del gimnasio.</p>
       <button class="btn lila mt" data-a="library">Ver / crear ejercicios</button></div>
     <p class="tiny center mt">Tu ciclo, tu cuenta y los ajustes están en <b>Yo → ⚙️ Ajustes</b></p></div>`;
 }
 
 function viewAjustes(){
-  return `<div class="wrap">${header('Ajustes ⚙️')}
-    <div class="card"><h3>👤 Mi cuenta</h3>
-      ${USER?`<p class="muted">${esc(USER.email)}</p><p class="tiny mt" id="syncLabel">${syncLabel()}</p>${ui.sync==='error'&&ui.syncErr?`<p class="tiny" style="word-break:break-word">Detalle: ${esc(ui.syncErr)}</p>`:''}<div class="row mt" style="flex-wrap:wrap;gap:8px"><button class="btn sm ghost" data-a="changePw">🔑 Cambiar contraseña</button><button class="btn sm ghost" data-a="logout">🚪 Cerrar sesión</button></div>`
+  return `<div class="wrap">${header('Ajustes')}
+    <div class="card"><h3>Mi cuenta</h3>
+      ${USER?`<p class="muted">${esc(USER.email)}</p><p class="tiny mt" id="syncLabel">${syncLabel()}</p>${ui.sync==='error'&&ui.syncErr?`<p class="tiny" style="word-break:break-word">Detalle: ${esc(ui.syncErr)}</p>`:''}<div class="row mt" style="flex-wrap:wrap;gap:8px"><button class="btn sm ghost" data-a="changePw">${ic('key')} Cambiar contraseña</button><button class="btn sm ghost" data-a="logout">${ic('logout')} Cerrar sesión</button></div>`
       :`<p class="muted">Usando la app sin cuenta: tus datos solo están en este móvil.</p>${CLOUD?`<button class="btn sm mt" data-a="toAuth">☁️ Crear cuenta o entrar</button>`:''}`}
     </div>
-    <div class="card"><h3>🎛️ Preferencias</h3>
+    <div class="card"><div class="row between"><div><h3 style="margin:0">Guía de GirlGym</h3><div class="tiny">Cómo funciona la app, en 1 minuto</div></div><button class="btn sm ghost" data-a="guide">${ic('help')} Ver</button></div></div>
+    <div class="card"><h3>Preferencias</h3>
       <div class="row between mt"><span class="name">Descanso entre series</span><div class="seg" style="width:180px">${[60,90,120].map(s=>`<button class="${S.restSec===s?'on':''}" data-a="restSec" data-v="${s}">${s}s</button>`).join('')}</div></div>
       <div class="row mt2" style="flex-wrap:wrap;gap:8px"><button class="btn sm ghost" data-a="rename">✏️ Mi nombre</button><button class="btn sm ghost" data-a="export">💾 Copia de seguridad</button><button class="btn sm ghost" data-a="import">📥 Restaurar</button><button class="btn sm ghost" data-a="reset">🗑️ Empezar de cero</button></div>
     </div>
-    <div class="card"><h3>🌙 Mi ciclo</h3>
+    <div class="card"><h3>Mi ciclo</h3>
       ${!cyc().on?`<p class="muted">Desactivado.</p><button class="btn sm lila mt" data-a="cycleSetup">Activar</button>`
       :cyc().hormonal?`<p class="muted">Con anticonceptivos hormonales: usamos tu check-in de energía.</p><button class="btn sm ghost mt" data-a="cycleSetup">✏️ Cambiar</button>`
       :`<p class="muted">Ciclo medio: <b>${cycleLen()} días</b>${cyc().periods.length<2?' (se ajusta solo al marcar más reglas)':' (calculado con tus reglas)'}</p>
@@ -1003,11 +1107,11 @@ function viewAjustes(){
         <div class="row mt" style="gap:8px"><input type="date" class="field" id="perIn" max="${dayKey(Date.now())}" style="flex:1"><button class="btn sm" data-a="periodAdd">＋</button></div>
         <button class="btn sm ghost mt" data-a="cycleSetup">✏️ Ajustes del ciclo</button>`}
     </div>
-    <div class="card"><h3>🎬 Mis vídeos de motivación</h3><p class="muted">Pega enlaces de YouTube que te motiven. Saldrán cuando digas "no me apetece".</p>
+    <div class="card"><h3>Mis vídeos de motivación</h3><p class="muted">Pega enlaces de YouTube que te motiven. Saldrán cuando digas "no me apetece".</p>
       <div class="row mt" style="gap:8px"><input class="field" id="vidIn" placeholder="https://youtube.com/..." inputmode="url" autocomplete="off" style="flex:1"><button class="btn sm" data-a="addVid">＋</button></div>
       ${(S.videos||[]).map((v,i)=>`<div class="item"><img src="https://i.ytimg.com/vi/${v.id}/default.jpg" alt="" style="width:64px;height:48px;object-fit:cover;border-radius:10px"><div class="grow name">Vídeo ${i+1}</div><button class="x" data-a="delVid" data-v="${v.id}">✕</button></div>`).join('')}
     </div>
-    <div class="card"><h3>💞 Feed</h3><div class="row between"><div class="grow"><div class="name">Publicar mis logros automáticamente</div><div class="tiny">Insignias y pasos hacia la dominada. Tu ciclo y tus fotos de progreso nunca se comparten 🔒</div></div>
+    <div class="card"><h3>Feed</h3><div class="row between"><div class="grow"><div class="name">Publicar mis logros automáticamente</div><div class="tiny">Insignias y pasos hacia la dominada. Tu ciclo y tus fotos de progreso nunca se comparten 🔒</div></div>
       <div class="seg" style="width:120px"><button class="${S.social.share?'on':''}" data-a="shareAct" data-v="1">Sí</button><button class="${!S.social.share?'on':''}" data-a="shareAct" data-v="0">No</button></div></div></div>
   </div>`;
 }
@@ -1015,14 +1119,14 @@ function viewAjustes(){
 /* ---------- LOGROS ---------- */
 function viewLogros(){
   const L=level(S.xp), next=ROAD.find(r=>!S.road[r.id]);
-  return `<div class="wrap">${header('Logros 🏆')}
+  return `<div class="wrap">${header('Logros')}
   <div class="card hero"><div class="tiny">TU NIVEL</div><h2 style="font-size:26px">Nivel ${L.l+1} · ${L.name}</h2>
     <div class="bar mt"><i style="width:${L.cur/L.need*100}%"></i></div><div class="tiny mt">${L.cur} / ${L.need} XP para el siguiente nivel</div></div>
-  <div class="card"><h2>Camino a la dominada 👑</h2><p class="muted" style="margin-bottom:14px">Se marcan solos cuando lo registras entrenando. También puedes tocarlos.</p>
-    <div class="road">${ROAD.map(r=>`<div class="step ${S.road[r.id]?'done':next===r?'next':''}" data-a="roadTap" data-v="${r.id}" style="cursor:pointer"><div class="bub">${r.e}</div><div class="grow"><div class="tt">${r.t}</div><div class="muted">${S.road[r.id]?'✅ '+fmtD(S.road[r.id]):r.tip}</div></div></div>`).join('')}</div></div>
+  <div class="card"><h2>Camino a la dominada</h2><p class="muted" style="margin-bottom:14px">Se marcan solos cuando lo registras entrenando. También puedes tocarlos.</p>
+    <div class="road">${ROAD.map(r=>`<div class="step ${S.road[r.id]?'done':next===r?'next':''}" data-a="roadTap" data-v="${r.id}" style="cursor:pointer"><div class="bub">${S.road[r.id]?ic('check','width:18px;height:18px'):ROAD.indexOf(r)+1}</div><div class="grow"><div class="tt">${r.t}</div><div class="muted">${S.road[r.id]?'✅ '+fmtD(S.road[r.id]):r.tip}</div></div></div>`).join('')}</div></div>
   <div class="card"><div class="row between"><h2>Insignias</h2><span class="pill pk">${Object.keys(S.badges).length}/${BADGES.length}</span></div>
     <div class="badges mt">${BADGES.map(b=>`<div class="bdg ${S.badges[b.id]?'':'off'}"><span class="e">${b.e}</span><div class="l">${b.t}</div></div>`).join('')}</div></div>
-  <div class="card"><h3>Cómo ganar XP ✨</h3><p class="muted">Serie completada +10 · Entreno terminado +50 · Récord +30 · Reto +120 · Insignia +100 · Paso del camino +150</p></div>
+  <div class="card"><h3>Cómo ganar XP</h3><p class="muted">Serie completada +10 · Entreno terminado +50 · Récord +30 · Reto +120 · Insignia +100 · Paso del camino +150</p></div>
   </div>`;
 }
 
@@ -1031,7 +1135,7 @@ function viewDatos(){
   const W=S.workouts, tot=W.reduce((a,w)=>a+dur(w),0), vol=W.reduce((a,w)=>a+volume(w),0);
   const used=[...new Set(W.flatMap(w=>w.entries.filter(e=>e.sets.some(s=>s.done)).map(e=>e.exId)))];
   if(!ui.chartEx || !used.includes(ui.chartEx)) ui.chartEx=used.includes('hang')?'hang':used[0];
-  return `<div class="wrap">${header('Progreso 📈')}
+  return `<div class="wrap">${header('Progreso')}
   <div class="grid2">
     <div class="stat"><div class="v">${W.length}</div><div class="k">ENTRENOS</div></div>
     <div class="stat"><div class="v">${fmtMin(tot)}</div><div class="k">TIEMPO TOTAL</div></div>
@@ -1042,7 +1146,7 @@ function viewDatos(){
   <div class="card"><h3>Mi evolución por ejercicio</h3>
     ${used.length?`<select class="sel mt" data-in="chartEx">${used.map(id=>`<option value="${id}" ${id===ui.chartEx?'selected':''}>${ex(id).emoji} ${esc(ex(id).name)}</option>`).join('')}</select>${exChart(ui.chartEx)}`:'<p class="muted">Cuando entrenes verás aquí cómo subes 📈</p>'}
   </div>
-  <div class="card"><div class="row between"><h3 style="margin:0">Antes y después 📸</h3><button class="btn sm" data-a="addPhoto">＋ Foto</button></div>
+  <div class="card"><div class="row between"><h3 style="margin:0">Antes y después</h3><button class="btn sm" data-a="addPhoto">＋ Foto</button></div>
     <p class="muted mt">${USER?'Guardadas en tu nube privada: solo tú las ves 🔒':'Solo se guardan en este móvil 🔒'}</p><div id="photos" class="mt"></div></div>
   <div class="card"><h3>Historial</h3>${W.length?[...W].reverse().slice(0,20).map(w=>`
     <details class="item" style="display:block"><summary class="row"><div class="emo">💪</div><div class="grow"><div class="name">${esc(w.title)}</div><div class="muted">${fmtD(w.start)} · ${fmtH(w.start)}–${fmtH(w.end)} · ${fmtMin(dur(w))}${w.pausedMs>=60000?` <span class="tiny">(+${fmtMin(w.pausedMs)} pausa)</span>`:''} · ${doneSets(w)} series ${(w.prs||[]).length?'· 🏆'+w.prs.length:''}</div></div></summary>
@@ -1054,7 +1158,7 @@ function weeksChart(){
   const N=8, ws=weekStart(Date.now()), data=[];
   for(let i=N-1;i>=0;i--){ const st=ws-i*7*864e5; data.push({l:fmtD(st), v:S.workouts.filter(w=>w.start>=st&&w.start<st+7*864e5).length}); }
   const max=Math.max(3,...data.map(d=>d.v)), W=320, H=140, bw=W/N;
-  return `<svg viewBox="0 0 ${W} ${H+24}" width="100%" role="img" aria-label="Entrenos por semana">${data.map((d,i)=>{const h=d.v/max*H; return `<rect x="${i*bw+8}" y="${H-h}" width="${bw-16}" height="${Math.max(h,3)}" rx="8" fill="${i===N-1?'#FF5FA2':'#E7CCFF'}"/>${d.v?`<text x="${i*bw+bw/2}" y="${H-h-6}" text-anchor="middle" font-size="12" fill="#6E5577">${d.v}</text>`:''}<text x="${i*bw+bw/2}" y="${H+16}" text-anchor="middle" font-size="9.5" fill="#A891AE">${d.l}</text>`}).join('')}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H+24}" width="100%" role="img" aria-label="Entrenos por semana">${data.map((d,i)=>{const h=d.v/max*H; return `<rect x="${i*bw+8}" y="${H-h}" width="${bw-16}" height="${Math.max(h,3)}" rx="8" fill="${i===N-1?'#C8325E':'#E9DCE5'}"/>${d.v?`<text x="${i*bw+bw/2}" y="${H-h-6}" text-anchor="middle" font-size="12" fill="#5E5459">${d.v}</text>`:''}<text x="${i*bw+bw/2}" y="${H+16}" text-anchor="middle" font-size="9.5" fill="#9A8F94">${d.l}</text>`}).join('')}</svg>`;
 }
 function exChart(id){
   const k=ex(id).kind, pts=[];
@@ -1066,11 +1170,11 @@ function exChart(id){
   const path=pts.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(p.v).toFixed(1)).join(' ');
   return `<div class="row mt" style="gap:8px;flex-wrap:wrap"><span class="pill pk">🏆 Récord: ${best} ${unit(k)}</span>${pts.length>1?`<span class="pill mn">${best-first>=0?'+':''}${+(best-first).toFixed(1)} ${unit(k)} desde el inicio</span>`:''}</div>
   <svg viewBox="0 0 ${W} ${H}" width="100%" class="mt" role="img" aria-label="${lab}">
-   <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FF5FA2" stop-opacity=".25"/><stop offset="1" stop-color="#FF5FA2" stop-opacity="0"/></linearGradient></defs>
+   <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#C8325E" stop-opacity=".25"/><stop offset="1" stop-color="#C8325E" stop-opacity="0"/></linearGradient></defs>
    ${pts.length>1?`<path d="${path} L ${x(pts.length-1)} ${H-P} L ${x(0)} ${H-P} Z" fill="url(#g)"/>`:''}
-   <path d="${path}" fill="none" stroke="#FF5FA2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-   ${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="${p.v===best?6:4}" fill="${p.v===best?'#FFC94D':'#fff'}" stroke="#FF5FA2" stroke-width="2.5"/>`).join('')}
-   <text x="${P}" y="${H-4}" font-size="10" fill="#A891AE">${fmtD(pts[0].t)}</text><text x="${W-P}" y="${H-4}" font-size="10" text-anchor="end" fill="#A891AE">${fmtD(pts[pts.length-1].t)}</text>
+   <path d="${path}" fill="none" stroke="#C8325E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+   ${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="${p.v===best?6:4}" fill="${p.v===best?'#E9A23B':'#fff'}" stroke="#C8325E" stroke-width="2.5"/>`).join('')}
+   <text x="${P}" y="${H-4}" font-size="10" fill="#9A8F94">${fmtD(pts[0].t)}</text><text x="${W-P}" y="${H-4}" font-size="10" text-anchor="end" fill="#9A8F94">${fmtD(pts[pts.length-1].t)}</text>
   </svg><div class="tiny center">${lab}</div>`;
 }
 
@@ -1078,29 +1182,29 @@ function exChart(id){
 function viewWorkout(){
   const A=S.active;
   return `<div class="wohead"><div class="in"><div><div class="tiny" style="color:#fff">${esc(A.title)}</div><div class="clock" id="clock">${fmtT(activeMs(A))}</div></div>
-    <div class="row" style="gap:8px"><button class="btn sm white" data-a="pause" aria-label="Pausar entreno">⏸</button><button class="btn sm white" data-a="finish">Terminar ✓</button></div></div></div>
+    <div class="row" style="gap:8px"><button class="btn sm white" data-a="pause" aria-label="Pausar entreno">${ic('pause')}</button><button class="btn sm white" data-a="finish">Terminar</button></div></div></div>
   ${A.pausedAt?`<div class="ov" style="align-items:center;z-index:45"><div class="sheet center" style="border-radius:28px;margin:16px;max-width:420px">
     <span class="big-emo">⏸️</span><h2>Entreno en pausa</h2>
     <p class="muted">Llevas <b>${fmtT(activeMs(A))}</b> entrenando. Tómate tu tiempo 💖</p>
     <p class="tiny mt">En pausa: <span id="pauseClock">${fmtT(Date.now()-A.pausedAt)}</span></p>
-    <button class="btn mt2" data-a="resume">▶ Seguir entrenando</button>
-    <button class="btn ghost mt" data-a="finish">Terminar aquí ✓</button></div></div>`:''}
+    <button class="btn mt2" data-a="resume">${ic('play')} Seguir entrenando</button>
+    <button class="btn ghost mt" data-a="finish">Terminar aquí</button></div></div>`:''}
   <div class="wrap">
   ${A.entries.map((en,ei)=>{ const e=ex(en.exId), k=e.kind, t2=k!=='weight';
-    return `<div class="card"><div class="row"><div class="emo">${e.emoji}</div><div class="grow"><div class="name">${esc(e.name)}</div><div class="tiny">Objetivo: ${en.sets.length} × ${en.target}${k==='time'?' s':' reps'}</div></div><button class="x" data-a="exVideo" data-id="${e.id}" aria-label="Ver vídeo de cómo se hace" style="margin-right:6px;background:var(--pink-l)">🎥</button><button class="x" data-a="coachHelp" data-e="${ei}" aria-label="Ayuda con este ejercicio" style="margin-right:6px;background:var(--lila-l)">💬</button><button class="x" data-a="woDelEx" data-e="${ei}">✕</button></div>
+    return `<div class="card"><div class="row"><div class="emo">${exIcon(e)}</div><div class="grow"><div class="name">${esc(e.name)}</div><div class="tiny">Objetivo: ${en.sets.length} × ${en.target}${k==='time'?' s':' reps'}</div></div><button class="x" data-a="exVideo" data-id="${e.id}" aria-label="Ver vídeo de cómo se hace" style="margin-right:6px">${ic('video')}</button><button class="x" data-a="coachHelp" data-e="${ei}" aria-label="Ayuda con este ejercicio" style="margin-right:6px">${ic('chat')}</button><button class="x" data-a="woDelEx" data-e="${ei}" aria-label="Quitar ejercicio">${ic('x')}</button></div>
       ${en.hint?`<div class="hint ${en.up?'up':''}">${en.hint}</div>`:''}
       <div class="colh ${t2?'t2':''}"><span>#</span>${k==='weight'?'<span>kg</span><span>reps</span>':k==='time'?'<span>segundos</span>':'<span>reps</span>'}<span>✓</span></div>
       ${en.sets.map((s,si)=>`<div class="set ${t2?'t2':''} ${s.done?'done':''}"><div class="n">${si+1}</div>
         ${k==='weight'?stp(ei,si,'w',s.w,2.5)+stp(ei,si,'r',s.r,1):k==='time'?stpT(ei,si,s.t):stp(ei,si,'r',s.r,1)}
-        <button class="chk ${s.done?'on':''}" data-a="tick" data-e="${ei}" data-s="${si}">✓</button></div>`).join('')}
+        <button class="chk ${s.done?'on':''}" data-a="tick" data-e="${ei}" data-s="${si}">${ic('check')}</button></div>`).join('')}
       <div class="row mt" style="gap:14px"><button class="link" data-a="addSet" data-e="${ei}">＋ serie</button>${en.sets.length>1?`<button class="link" style="color:var(--ink-3)" data-a="delSet" data-e="${ei}">− serie</button>`:''}</div>
     </div>`; }).join('')}
-  <button class="btn ghost" data-a="addEx" data-v="active">＋ Añadir ejercicio</button>
+  <button class="btn ghost" data-a="addEx" data-v="active">${ic('plus')} Añadir ejercicio</button>
   <button class="link mt2" style="display:block;margin:20px auto;color:var(--ink-3)" data-a="cancelWo">Cancelar entreno</button>
   </div>`;
 }
 const stp=(e,s,f,v,d)=>`<div class="stp"><button data-a="adj" data-e="${e}" data-s="${s}" data-f="${f}" data-v="${-d}">−</button><input inputmode="decimal" data-in="set" data-e="${e}" data-s="${s}" data-f="${f}" value="${esc(v)}"><button data-a="adj" data-e="${e}" data-s="${s}" data-f="${f}" data-v="${d}">+</button></div>`;
-const stpT=(e,s,v)=>{ const on=ui.holdT&&ui.holdT.e===e&&ui.holdT.s===s; return `<div class="stp"><button data-a="hold" data-e="${e}" data-s="${s}" style="width:auto;padding:0 10px;font-size:15px;${on?'color:#fff;background:var(--pink)':''}">${on?'⏹ parar':'⏱'}</button><input inputmode="numeric" id="${on?'holdIn':''}" data-in="set" data-e="${e}" data-s="${s}" data-f="t" value="${esc(v)}"><button data-a="adj" data-e="${e}" data-s="${s}" data-f="t" data-v="5">+</button></div>`; };
+const stpT=(e,s,v)=>{ const on=ui.holdT&&ui.holdT.e===e&&ui.holdT.s===s; return `<div class="stp"><button data-a="hold" data-e="${e}" data-s="${s}" style="width:auto;padding:0 10px;font-size:15px;${on?'color:#fff;background:var(--pink)':''}">${on?'Parar':ic('timer')}</button><input inputmode="numeric" id="${on?'holdIn':''}" data-in="set" data-e="${e}" data-s="${s}" data-f="t" value="${esc(v)}"><button data-a="adj" data-e="${e}" data-s="${s}" data-f="t" data-v="5">+</button></div>`; };
 
 function makeEntry(exId, sets, target, soft){
   const e=ex(exId), last=lastEntry(exId); let hint='', up=false, w=0, r=target, t=target;
@@ -1115,7 +1219,7 @@ function makeEntry(exId, sets, target, soft){
   return {exId, target, hint, up, sets:Array.from({length:sets},()=>({w:e.kind==='weight'?w:'', r:e.kind==='time'?'':r, t:e.kind==='time'?t:'', done:false}))};
 }
 function startWorkout(day, o={}){
-  const pl=S.plan[day]||{title:'Entreno libre ✨',items:[]}, ci=cycleInfo();
+  const pl=S.plan[day]||{title:'Entreno libre',items:[]}, ci=cycleInfo();
   let items=pl.items.map(it=>({...it}));
   if(o.mini){ items=(items.length?items:[{exId:'hang',sets:1,reps:20},{exId:'scap',sets:1,reps:8}]).slice(0,2).map(it=>({...it,sets:1})); }
   else if(o.soft){ items=items.map(it=>({...it, sets:Math.max(1,it.sets-1)})); }
@@ -1142,13 +1246,13 @@ function finishWorkout(){
     ...res.r.map(r=>`${r.e} Camino: <b>${r.t}</b>`), ...(res.c?[`🎯 Reto: <b>${res.c.t}</b>`]:[]),
     ...res.b.map(b=>`${b.e} Insignia: <b>${b.t}</b>`), ...(L1.l>L0?[`🆙 ¡Subes a nivel ${L1.l+1}: <b>${L1.name}</b>!`]:[])];
   ui.tab='hoy'; render();
-  modal(`<span class="big-emo">🎉</span><h2 class="center" style="font-size:26px">¡SÚPER BUEN TRABAJO! 💖</h2>
+  modal(`<span class="big-emo">🎉</span><h2 class="center" style="font-size:26px">¡SÚPER BUEN TRABAJO!</h2>
     <div class="grid3 mt2"><div class="stat center"><div class="v">${fmtT(dur(w))}</div><div class="k">TIEMPO</div></div><div class="stat center"><div class="v">${sets}</div><div class="k">SERIES</div></div><div class="stat center"><div class="v">+${xp}</div><div class="k">XP</div></div></div>
     ${items.length?`<div class="card soft mt2">${items.map(i=>`<div style="padding:4px 0">${i}</div>`).join('')}</div>`:''}
-    <p class="muted center mt">${['Cada serie te acerca a tu dominada 💖','Constancia > perfección ✨','Tu yo del futuro te lo agradece 🌸','Eres más fuerte que ayer 🦋'][sets%4]}</p>
-    ${SB&&USER?`<div class="card mt2 center" style="background:linear-gradient(135deg,#FF7DB4,#C49BFF);color:#fff;margin-bottom:0"><div class="name" style="font-size:17px">Anima a tus GirlGym colleagues 👯‍♀️</div><div class="tiny" style="color:#fff">Comparte tu entreno con una foto y un mensaje</div>
-      <button class="btn white mt" data-a="postWo">📸 Publicar mi entreno</button></div><button class="link" style="display:block;margin:14px auto 0;color:var(--ink-3)" data-a="close">Ahora no</button>`
-      :`<button class="btn mt2" data-a="close">¡Genial! 💖</button>`}`);
+    <p class="muted center mt">${['Cada serie te acerca a tu dominada 💖','Constancia > perfección','Tu yo del futuro te lo agradece 🌸','Eres más fuerte que ayer 🦋'][sets%4]}</p>
+    ${SB&&USER?`<div class="card mt2 center" style="background:var(--plum);color:#fff;border-color:var(--plum);margin-bottom:0"><div class="name" style="font-size:17px">Anima a tus GirlGym colleagues 👯‍♀️</div><div class="tiny" style="color:#fff">Comparte tu entreno con una foto y un mensaje</div>
+      <button class="btn white mt" data-a="postWo">${ic('camera')} Publicar mi entreno</button></div><button class="link" style="display:block;margin:14px auto 0;color:var(--ink-3)" data-a="close">Ahora no</button>`
+      :`<button class="btn mt2" data-a="close">Genial</button>`}`);
   confetti(60); buzz([60,40,60]);
 }
 
@@ -1170,9 +1274,9 @@ function libraryModal(target){
   const list=S.exercises.filter(e=>e.name.toLowerCase().includes(q));
   modal(`<h2>${target?'Añadir ejercicio':'Mis ejercicios'}</h2>
     <input class="field" id="libQ" data-in="libQ" placeholder="🔍 Buscar..." value="${esc(ui.libQ||'')}" autocomplete="off">
-    <button class="btn lila mt" data-a="newEx" data-v="${target||''}">＋ Crear ejercicio nuevo</button>
-    <div class="mt">${list.map(e=>`<div class="item"><div class="emo">${e.emoji}</div><div class="grow"><div class="name">${esc(e.name)}</div><div class="tiny">${e.kind==='weight'?'Peso + reps':e.kind==='time'?'Tiempo':'Repeticiones'}</div></div>
-      ${target?`<button class="btn sm" data-a="pickEx" data-v="${target}" data-id="${e.id}">Añadir</button>`:`<button class="x" data-a="editEx" data-id="${e.id}">✏️</button>`}</div>`).join('')||'<p class="muted mt">Nada por aquí… ¡créalo! ✨</p>'}</div>`);
+    <button class="btn lila mt" data-a="newEx" data-v="${target||''}">${ic('plus')} Crear ejercicio nuevo</button>
+    <div class="mt">${list.map(e=>`<div class="item"><div class="emo">${exIcon(e)}</div><div class="grow"><div class="name">${esc(e.name)}</div><div class="tiny">${e.kind==='weight'?'Peso + reps':e.kind==='time'?'Tiempo':'Repeticiones'}</div></div>
+      ${target?`<button class="btn sm" data-a="pickEx" data-v="${target}" data-id="${e.id}">Añadir</button>`:`<button class="x" data-a="editEx" data-id="${e.id}">✏️</button>`}</div>`).join('')||'<p class="muted mt">Nada por aquí… ¡créalo!</p>'}</div>`);
 }
 function exForm(e, target){
   const kinds=[['weight','🏋️‍♀️ Peso + reps'],['reps','🔁 Solo reps'],['time','⏱️ Tiempo']];
@@ -1182,7 +1286,7 @@ function exForm(e, target){
     <input class="field mt" id="exEmoji" placeholder="Emoji (opcional) 💪" value="${esc(e?.emoji||'')}" maxlength="4" style="width:130px">
     <input class="field mt" id="exVid" placeholder="🎥 Vídeo de YouTube de cómo se hace (opcional)" value="${e?.video?'https://youtu.be/'+e.video:''}" inputmode="url" autocomplete="off">
     <p class="tiny mt">¿CÓMO SE MIDE?</p><div class="seg mt" id="kindSeg">${kinds.map(k=>`<button class="${ui.form.kind===k[0]?'on':''}" data-a="kind" data-v="${k[0]}">${k[1]}</button>`).join('')}</div>
-    <button class="btn mt2" data-a="saveEx" data-id="${e?.id||''}" data-v="${target||''}">Guardar ✨</button>
+    <button class="btn mt2" data-a="saveEx" data-id="${e?.id||''}" data-v="${target||''}">Guardar</button>
     ${e?`<button class="link mt2" style="display:block;margin:16px auto 0;color:var(--ink-3)" data-a="delEx" data-id="${e.id}">Borrar ejercicio</button>`:''}`);
 }
 
@@ -1230,7 +1334,7 @@ function pickPhoto(){
 const A = {
   tab:el=>{ ui.tab=el.dataset.v; if(['logros','datos','ajustes'].includes(ui.tab)) ui.yoTab=ui.tab; if(ui.tab==='amigas') loadSocial(); if(ui.tab==='coach') loadAiStatus(); render(); scrollTo(0,0); },
   authMode:el=>{ const f=$('#authForm'); if(f){ const d=new FormData(f); ui.auth.email=String(d.get('email')||ui.auth.email); if(d.has('name')) ui.auth.name=String(d.get('name')); } ui.auth.mode=el.dataset.v; ui.auth.err=''; ui.auth.msg=''; render(); },
-  authShow:el=>{ const i=$('#pwIn'); if(!i) return; const show=i.type==='password'; i.type=show?'text':'password'; el.textContent=show?'🙈':'👁️'; },
+  authShow:el=>{ const i=$('#pwIn'); if(!i) return; const show=i.type==='password'; i.type=show?'text':'password';  },
   localMode:()=>{ try{ localStorage.setItem('glowfit-localmode','1'); }catch(e){} enterLocal(); },
   toAuth:()=>{ try{ localStorage.removeItem('glowfit-localmode'); }catch(e){} S=null; render(); },
   logout:async()=>{ if(!confirm('¿Cerrar sesión? Tus datos siguen guardados en la nube.')) return; await push(); await SB.auth.signOut(); onLogout(); },
@@ -1254,6 +1358,9 @@ const A = {
   ciEnergy:el=>{ ui.ci.energy=el.dataset.v; if(el.dataset.v==='low' || ui.ci.sym.length>=2){ ui.ci.step=2; ciRender(); } else A.ciGo({dataset:{v:'normal'}}); },
   ciGo:el=>{ const c=ui.ci; startWorkout(c.day, {...c.o, energy:c.energy||null, symptoms:c.sym, soft:c.o.soft||el.dataset.v==='soft'}); },
   meh:()=>mehModal(),
+  guide:()=>guideModal(0),
+  guideGo:el=>guideModal(+el.dataset.v),
+  guideEnd:()=>{ S.guideSeen=Date.now(); save(); closeModal(); },
   compose:()=>composer(null),
   postWo:()=>composer(ui.lastWo),
   toggleCol:()=>{ ui.colOpen=!ui.colOpen; render(); },
@@ -1276,7 +1383,7 @@ const A = {
     try{ if(navigator.share){ await navigator.share({title:'GirlGym', text:t, url:appUrl()}); return; } }catch(e){ return; }
     try{ await navigator.clipboard.writeText(t+' '+appUrl()); toast('📋 Invitación copiada'); }catch(e){ toast('Tu código: '+c); } },
   addFriend:()=>modal(`<span class="big-emo">👯‍♀️</span><h2 class="center">Añadir amiga</h2><p class="muted center">Escribe su nombre de usuario (lo ve en Feed → Mis colleagues)</p>
-    <form id="friendForm" class="mt2"><input class="field center" name="c" placeholder="@nombre" maxlength="21" autocapitalize="off" autocomplete="off" style="font-size:22px"><button class="btn mt" type="submit">Enviar solicitud 💌</button></form>`),
+    <form id="friendForm" class="mt2"><input class="field center" name="c" placeholder="@nombre" maxlength="21" autocapitalize="off" autocomplete="off" style="font-size:22px"><button class="btn mt" type="submit">Enviar solicitud</button></form>`),
   profile:()=>profileModal(),
   profPhoto:()=>{ const i=document.createElement('input'); i.type='file'; i.accept='image/*';
     i.onchange=()=>{ const f=i.files[0]; if(!f) return; const img=new Image(), url=URL.createObjectURL(f);
@@ -1285,7 +1392,7 @@ const A = {
           let r=await SB.storage.from('avatars').upload(path, blob, {contentType:'image/jpeg'}); if(r.error) throw r.error;
           r=await SB.from('friend_profiles').update({avatar_path:path}).eq('user_id',USER.id); if(r.error) throw r.error;
           if(old) SB.storage.from('avatars').remove([old]);
-          ui.soc.me.avatar_path=path; ui.soc.avatars={...(ui.soc.avatars||{}), [USER.id]:c.toDataURL('image/jpeg',.85)}; profileModal(); render(); toast('✨ ¡Foto de perfil lista!'); }
+          ui.soc.me.avatar_path=path; ui.soc.avatars={...(ui.soc.avatars||{}), [USER.id]:c.toDataURL('image/jpeg',.85)}; profileModal(); render(); toast('¡Foto de perfil lista!'); }
         catch(e){ toast('⚠️ No se pudo subir: '+errText(e).slice(0,80)); } };
       img.src=url; }; i.click(); },
   profNoPhoto:async()=>{ const old=ui.soc.me.avatar_path; await SB.from('friend_profiles').update({avatar_path:null}).eq('user_id',USER.id); if(old) SB.storage.from('avatars').remove([old]); ui.soc.me.avatar_path=null; delete (ui.soc.avatars||{})[USER.id]; profileModal(); render(); },
@@ -1293,8 +1400,8 @@ const A = {
   removeF:async el=>{ await SB.from('friendships').delete().eq('id',el.dataset.v); loadSocial(); },
   cancelF:async el=>{ if(!confirm('¿Cancelar la solicitud?')) return; await SB.from('friendships').delete().eq('id',el.dataset.v); toast('Solicitud cancelada'); loadSocial(); },
   friendMenu:el=>{ const f=ui.soc.friends.find(x=>x.fid===el.dataset.v); if(!f) return;
-    modal(`<div class="center"><div style="display:flex;justify-content:center">${avHtml(who(f.id),96)}</div><h2 class="mt">${esc(f.name)}</h2><p class="muted">${f.username?'@'+esc(f.username)+' · ':''}Amigas en GirlGym 👯‍♀️</p></div>
-      <button class="btn mt2" data-a="cheerTo" data-v="${f.id}">💌 Mandarle ánimo</button>
+    modal(`<div class="center"><div style="display:flex;justify-content:center">${avHtml(who(f.id),96)}</div><h2 class="mt">${esc(f.name)}${fb(who(f.id))}</h2><p class="muted">${f.username?'@'+esc(f.username)+' · ':''}Amigas en GirlGym 👯‍♀️</p></div>
+      <button class="btn mt2" data-a="cheerTo" data-v="${f.id}">${ic('heart')} Mandarle ánimo</button>
       <button class="btn ghost mt" data-a="unfriend" data-v="${f.fid}">Dejar de seguir</button>
       <p class="tiny center mt">Si dejas de seguirla, ninguna de las dos verá ya la actividad de la otra. Ella no recibe ningún aviso.</p>`); },
   unfriend:async el=>{ const f=ui.soc.friends.find(x=>x.fid===el.dataset.v); if(!f||!confirm(`¿Dejar de seguir a ${f.name}?`)) return;
@@ -1310,7 +1417,7 @@ const A = {
   openPost:el=>{ ui.openPost=ui.openPost===el.dataset.v?null:el.dataset.v; render(); const f=$(`[data-reply="${ui.openPost}"] input`); if(f) f.focus(); },
   avatar:()=>modal(`<h2 class="center">Elige tu avatar</h2><div class="grid3 mt2" style="grid-template-columns:repeat(4,1fr)">${AVATARS.map(a=>`<button class="opt" style="justify-content:center;font-size:30px;margin:0" data-a="setAvatar" data-v="${a}">${a}</button>`).join('')}</div>`),
   setAvatar:async el=>{ ui.soc.me.emoji=el.dataset.v; profileModal(); render(); await SB.from('friend_profiles').update({emoji:el.dataset.v}).eq('user_id',USER.id); },
-  shareAct:el=>{ S.social.share=el.dataset.v==='1'; save(); render(); toast(S.social.share?'✨ Tus amigas verán tus logros':'🔒 Tu actividad ya no se comparte'); },
+  shareAct:el=>{ S.social.share=el.dataset.v==='1'; save(); render(); toast(S.social.share?'Tus amigas verán tus logros':'🔒 Tu actividad ya no se comparte'); },
   coachAsk:el=>coachSend(el.dataset.v),
   coachClear:()=>{ if(!confirm('¿Empezar una conversación nueva?')) return; S.chat=[]; save(); render(); },
   coachHelp:el=>{ if(!SB||!USER){ toast('El coach necesita tu cuenta conectada 💬'); return; } coachHelp(+el.dataset.e); },
@@ -1333,13 +1440,13 @@ const A = {
   periodDel:el=>{ if(!confirm('¿Borrar esta fecha?')) return; const c=cyc(); c.periods=c.periods.filter(k=>k!==el.dataset.v); save(); render(); },
   addVid:()=>{ const id=ytId($('#vidIn')?.value||''); if(!id){ toast('Pega un enlace de YouTube 🎬'); return; } S.videos=S.videos||[]; if(!S.videos.some(v=>v.id===id)) S.videos.push({id}); save(); render(); toast('🎬 ¡Vídeo guardado!'); },
   delVid:el=>{ S.videos=(S.videos||[]).filter(v=>v.id!==el.dataset.v); save(); render(); },
-  pickDay:()=>{ const ds=DAYS.filter(d=>S.plan[d]&&S.plan[d].items.length); modal(`<h2>¿Qué entreno hacemos?</h2>${ds.map(d=>`<button class="opt" data-a="start" data-v="${d}"><span style="font-size:26px">💪</span><div><div class="name">${esc(S.plan[d].title)}</div><div class="tiny">${DN[d]} · ${S.plan[d].items.length} ejercicios</div></div></button>`).join('')}<button class="opt" data-a="start" data-v="-1"><span style="font-size:26px">✨</span><div><div class="name">Entreno libre</div><div class="tiny">Añades tú los ejercicios</div></div></button>`); },
-  chooseCh:()=>{ modal(`<h2>Elige tu reto 🎯</h2><p class="muted">Solo uno. Si lo consigues: +120 XP ✨</p>${challengeOptions().map(c=>`<button class="opt" data-a="setCh" data-v="${c.id}"><span style="font-size:28px">${c.e}</span><span class="name">${c.t}</span></button>`).join('')}`); },
+  pickDay:()=>{ const ds=DAYS.filter(d=>S.plan[d]&&S.plan[d].items.length); modal(`<h2>¿Qué entreno hacemos?</h2>${ds.map(d=>`<button class="opt" data-a="start" data-v="${d}"><span style="font-size:26px">💪</span><div><div class="name">${esc(S.plan[d].title)}</div><div class="tiny">${DN[d]} · ${S.plan[d].items.length} ejercicios</div></div></button>`).join('')}<button class="opt" data-a="start" data-v="-1"><span style="font-size:26px"></span><div><div class="name">Entreno libre</div><div class="tiny">Añades tú los ejercicios</div></div></button>`); },
+  chooseCh:()=>{ modal(`<h2>Elige tu reto</h2><p class="muted">Solo uno. Si lo consigues: +120 XP</p>${challengeOptions().map(c=>`<button class="opt" data-a="setCh" data-v="${c.id}"><span style="font-size:28px">${c.e}</span><span class="name">${c.t}</span></button>`).join('')}`); },
   setCh:el=>{ S.challenges[weekKey(Date.now())]={id:el.dataset.v, at:Date.now()}; closeModal(); sweep(); render(); toast('🎯 ¡Reto aceptado!'); },
   roadTap:el=>{ const r=ROAD.find(x=>x.id===el.dataset.v);
     modal(`<span class="big-emo">${r.e}</span><h2 class="center">${r.t}</h2><p class="muted center">${r.tip}</p><p class="tiny center mt">Se marca solo cuando registras ${ex(r.ex).name.toLowerCase()} con ${r.v}${ex(r.ex).kind==='time'?' s':' reps'} o más.</p>
-      ${S.road[r.id]?`<p class="center mt2 name">✅ Conseguido el ${fmtD(S.road[r.id])}</p><button class="link mt" style="display:block;margin:12px auto 0;color:var(--ink-3)" data-a="roadUndo" data-v="${r.id}">Desmarcar</button>`:`<button class="btn mt2" data-a="roadMark" data-v="${r.id}">¡Ya lo he conseguido! 🎉</button>`}`); },
-  roadMark:el=>{ S.road[el.dataset.v]=Date.now(); addXP(150); postActivity('road','',{id:el.dataset.v}); closeModal(); sweep(true); render(); confetti(); toast('+150 XP ✨'); if(el.dataset.v==='r8'){ setTimeout(()=>confetti(80),600); } },
+      ${S.road[r.id]?`<p class="center mt2 name">✅ Conseguido el ${fmtD(S.road[r.id])}</p><button class="link mt" style="display:block;margin:12px auto 0;color:var(--ink-3)" data-a="roadUndo" data-v="${r.id}">Desmarcar</button>`:`<button class="btn mt2" data-a="roadMark" data-v="${r.id}">¡Ya lo he conseguido!</button>`}`); },
+  roadMark:el=>{ S.road[el.dataset.v]=Date.now(); addXP(150); postActivity('road','',{id:el.dataset.v}); closeModal(); sweep(true); render(); confetti(); toast('+150 XP'); if(el.dataset.v==='r8'){ setTimeout(()=>confetti(80),600); } },
   roadUndo:el=>{ delete S.road[el.dataset.v]; save(); closeModal(); render(); },
   toggleDay:el=>{ const d=+el.dataset.v, p=S.profile; if(p.days.includes(d)){ if(p.days.length===1){ toast('Necesitas al menos un día 💖'); return; } p.days=p.days.filter(x=>x!==d); } else p.days.push(d);
     S.planStash=S.planStash||{}; for(const k in S.plan){ const t=S.plan[k].tpl; if(t) S.planStash[t]=S.plan[k]; }
@@ -1359,7 +1466,7 @@ const A = {
   saveEx:el=>{ const name=$('#exName').value.trim(); if(!name){ toast('Ponle un nombre 💖'); return; } const emoji=$('#exEmoji').value.trim()||'💪';
     const vraw=($('#exVid')?.value||'').trim(), video=ytId(vraw); if(vraw&&!video){ toast('Ese enlace no es de YouTube 🎬'); return; }
     let id=el.dataset.id; if(id){ Object.assign(ex(id),{name,emoji,kind:ui.form.kind,video:video||undefined}); } else { id='c'+uid(); S.exercises.push({id,name,emoji,kind:ui.form.kind,video:video||undefined}); }
-    save(); const t=el.dataset.v; if(t){ A.pickEx({dataset:{v:t,id}}); } else { libraryModal(''); toast('✨ Guardado'); } },
+    save(); const t=el.dataset.v; if(t){ A.pickEx({dataset:{v:t,id}}); } else { libraryModal(''); toast('Guardado'); } },
   delEx:el=>{ if(!confirm('¿Borrar este ejercicio? Tu historial se mantiene.')) return; S.exercises=S.exercises.filter(e=>e.id!==el.dataset.id); for(const d in S.plan) S.plan[d].items=S.plan[d].items.filter(i=>i.exId!==el.dataset.id); save(); libraryModal(''); render(); },
   restSec:el=>{ S.restSec=+el.dataset.v; save(); render(); },
   rename:()=>{ const n=prompt('¿Cómo te llamo?', S.profile.name); if(n&&n.trim()){ S.profile.name=n.trim(); save(); render(); } },
@@ -1368,7 +1475,7 @@ const A = {
   reset:()=>{ if(confirm('¿Seguro? Se borran tus entrenos y tu progreso (las fotos se quedan).') && confirm('¿Segurísima? 🥺')){ const ids=S.workouts.filter(w=>w._s).map(w=>w.id); S=fresh(); S._del=ids; ui.onb=0; if(USER&&USER.user_metadata&&USER.user_metadata.name){ ui.onbData.name=USER.user_metadata.name; ui.onb=1; } save(); render(); } },
   // workout
   adj:el=>{ const s=S.active.entries[+el.dataset.e].sets[+el.dataset.s], f=el.dataset.f; s[f]=Math.max(0, +(num(s[f])+ +el.dataset.v).toFixed(2)); save(); render(); },
-  tick:el=>{ const ei=+el.dataset.e, si=+el.dataset.s; if(ui.holdT&&ui.holdT.e===ei&&ui.holdT.s===si) stopHold(); const s=S.active.entries[ei].sets[si]; s.done=!s.done; save(); render(); if(s.done){ buzz(40); toast('+10 XP ✨'); const all=S.active.entries.every(e=>e.sets.every(x=>x.done)); if(all){ stopRest(); toast('🎉 ¡Todo hecho! Pulsa Terminar'); } else startRest(); } },
+  tick:el=>{ const ei=+el.dataset.e, si=+el.dataset.s; if(ui.holdT&&ui.holdT.e===ei&&ui.holdT.s===si) stopHold(); const s=S.active.entries[ei].sets[si]; s.done=!s.done; save(); render(); if(s.done){ buzz(40); toast('+10 XP'); const all=S.active.entries.every(e=>e.sets.every(x=>x.done)); if(all){ stopRest(); toast('🎉 ¡Todo hecho! Pulsa Terminar'); } else startRest(); } },
   addSet:el=>{ const en=S.active.entries[+el.dataset.e], l=en.sets[en.sets.length-1]; en.sets.push({...l,done:false}); save(); render(); },
   delSet:el=>{ const en=S.active.entries[+el.dataset.e]; en.sets.pop(); save(); render(); },
   woDelEx:el=>{ if(confirm('¿Quitar este ejercicio del entreno de hoy?')){ S.active.entries.splice(+el.dataset.e,1); ui.holdT=null; save(); render(); } },
@@ -1402,7 +1509,7 @@ document.addEventListener('submit', async e=>{
     if(!USER_RE.test(u)){ toast('Usa 3–20 letras, números, punto o _ (sin espacios)'); return; }
     const r=await SB.from('friend_profiles').update({username:u}).eq('user_id',USER.id);
     if(r.error){ ui.userDraft=u; toast(r.error.code==='23505'?`😅 @${u} ya está cogido, prueba otro`:'⚠️ No se pudo guardar: '+errText(r.error).slice(0,60)); return; }
-    ui.soc.me.username=u; ui.userDraft=null; if($('.ov')) profileModal(); render(); toast(`✨ ¡Ahora eres @${u}!`); }
+    ui.soc.me.username=u; ui.userDraft=null; if($('.ov')) profileModal(); render(); toast(`¡Ahora eres @${u}!`); }
   if(e.target.id==='friendForm'){ e.preventDefault(); const raw=String(new FormData(e.target).get('c')||'').trim(), u=cleanUser(raw);
     if(!u){ toast('Escribe su nombre de usuario'); return; }
     let r=await SB.rpc('find_friend_username',{p_username:u}); let f=r.data&&r.data[0];
