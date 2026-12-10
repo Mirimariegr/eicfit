@@ -1958,7 +1958,11 @@ function boot(){
 window.addEventListener('online', ()=>schedulePush());
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') push(); else if(USER && S && S.profile && Date.now()-(ui.socAt||0)>60000) loadSocial(); });
 boot();
-if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  // Busca versión nueva al abrir la app y al volver a ella; si la hay, recarga una vez
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{ reg.update(); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') reg.update(); }); }).catch(()=>{});
+  let reloaded=false; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(reloaded||S&&(S.active||S.activeRun)) return; reloaded=true; location.reload(); });
+}
 </script>
 </body>
 </html>
