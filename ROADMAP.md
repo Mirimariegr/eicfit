@@ -42,9 +42,10 @@ Marcamos `[x]` cuando algo esté hecho. Lo vamos actualizando juntas.
 - [ ] Sistema de retos común (niveles, pasos, progreso visible, XP)
 - [ ] 👑 Dominada (adaptar el actual)
 - [ ] 🍑 Super Booty
-- [ ] 🏃‍♀️ Running por niveles (temporizador correr/caminar con avisos)
+- [x] 🏃‍♀️ Running (RunGirl) 3 niveles: empezar a correr, 10 km y media maratón, con temporizador por voz
+- [x] Planificador de carrera: calor + humedad, aclimatación, agua, sales, geles y carga de hidratos
 - [ ] 💪 GymGirl: empezar en el gym sin vergüenza
-- [ ] 📚 Sección **Estudios**: fichas cortas con enlace al estudio real
+- [x] 📚 Sección **Ciencia** (Yo → Ciencia): 15 estudios con enlace a la fuente
 
 ---
 
@@ -62,6 +63,7 @@ Marcamos `[x]` cuando algo esté hecho. Lo vamos actualizando juntas.
 - [ ] Registrar la empresa (España o Noruega)
 - [ ] Cuenta de desarrolladora de Apple (mejor como empresa) y de Google Play
 - [ ] App nativa (Capacitor) → TestFlight → App Store y Google Play
+- [ ] Apple Salud (HealthKit): guardar carreras y entrenos, leer distancia y pulsaciones; GPS con pantalla bloqueada
 - [ ] Suscripción: 30 días gratis → Premium mensual
   - Web: **Stripe** (incluye códigos de descuento)
   - iPhone/Android: compras dentro de la app (obligatorio en iOS), gestionadas con **RevenueCat**

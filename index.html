@@ -366,6 +366,12 @@ const BADGES = [
   {id:'period', e:'🩸', t:'Entrené con la regla'},
   {id:'friend1',e:'👯‍♀️', t:'Primera amiga'},
   {id:'cheer5', e:'💌', t:'5 ánimos enviados'},
+  {id:'run1',   e:'👟', t:'Primera sesión de running'},
+  {id:'run10',  e:'🏃‍♀️', t:'10 sesiones de running'},
+  {id:'run_l1', e:'🎓', t:'30 min corriendo'},
+  {id:'run_l2', e:'🔟', t:'10 km'},
+  {id:'run_l3', e:'🏅', t:'Media maratón'},
+  {id:'race',   e:'🗺️', t:'Carrera preparada'},
 ];
 
 /* ---------- Iconos (línea fina, coherentes en toda la app) ---------- */
@@ -565,7 +571,7 @@ function buzz(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
 function checkRoad(){ const got=[]; for(const r of ROAD){ if(S.road[r.id]) continue; if(bestOf(r.ex)>=r.v){ S.road[r.id]=Date.now(); addXP(150); got.push(r); } } return got; }
 function earnedBadges(){
   const W=S.workouts, n=W.length, prs=W.reduce((a,w)=>a+(w.prs||[]).length,0), st=streak(), hrs=W.reduce((a,w)=>a+dur(w),0)/36e5, vol=W.reduce((a,w)=>a+volume(w),0), ch=Object.values(S.challenges).filter(c=>c.done).length, roadN=Object.keys(S.road).length;
-  return {first:n>=1,w5:n>=5,w10:n>=10,w25:n>=25,w50:n>=50,pr1:prs>=1,pr10:prs>=10,streak3:st>=3,streak8:st>=8,hours5:hrs>=5,ton:vol>=10000,soft:W.some(w=>w.meta&&w.meta.soft),period:W.some(w=>w.meta&&w.meta.phase==='menstrual'),photo:photoCount>0,ch1:ch>=1,ch5:ch>=5,hang60:bestOf('hang')>=60,road4:roadN>=4,pullup:!!S.road.r8||bestOf('pull')>=1,pullup5:bestOf('pull')>=5,friend1:!!(ui.soc&&ui.soc.friends&&ui.soc.friends.some(f=>f.status==='accepted')),cheer5:((S.social||{}).sent||0)>=5};
+  return {first:n>=1,w5:n>=5,w10:n>=10,w25:n>=25,w50:n>=50,pr1:prs>=1,pr10:prs>=10,streak3:st>=3,streak8:st>=8,hours5:hrs>=5,ton:vol>=10000,soft:W.some(w=>w.meta&&w.meta.soft),period:W.some(w=>w.meta&&w.meta.phase==='menstrual'),photo:photoCount>0,ch1:ch>=1,ch5:ch>=5,hang60:bestOf('hang')>=60,road4:roadN>=4,pullup:!!S.road.r8||bestOf('pull')>=1,pullup5:bestOf('pull')>=5,friend1:!!(ui.soc&&ui.soc.friends&&ui.soc.friends.some(f=>f.status==='accepted')),cheer5:((S.social||{}).sent||0)>=5,run1:(S.runs||[]).length>=1,run10:(S.runs||[]).length>=10,run_l1:(S.runLevelsDone||[]).includes('l1'),run_l2:(S.runLevelsDone||[]).includes('l2'),run_l3:(S.runLevelsDone||[]).includes('l3'),race:!!(S.race&&S.race.timeMin)};
 }
 function checkBadges(){ const e=earnedBadges(), got=[]; for(const b of BADGES){ if(e[b.id] && !S.badges[b.id]){ S.badges[b.id]=Date.now(); addXP(100); got.push(b);} } return got; }
 function curChallenge(){ const k=weekKey(Date.now()); return S.challenges[k]; }
@@ -582,9 +588,10 @@ function render(){
   if(ui.booting){ app.innerHTML=`<div class="wrap onb center"><span class="big-emo" style="animation:pulse 1.2s infinite">💖</span><p class="muted">Cargando…</p></div>`; return; }
   if(!S){ app.innerHTML=viewAuth(); return; }
   if(!S.profile){ app.innerHTML=viewOnb(); return; }
+  if(S.activeRun){ app.innerHTML=viewRunSession(); runTick(); return; }
   if(S.active && ui.woCoach){ app.innerHTML=`<div class="wrap" style="padding-bottom:0;position:sticky;top:0;z-index:25;padding-top:calc(10px + env(safe-area-inset-top))"><button class="btn sm lila" data-a="backToWo">← Volver al entreno (${fmtT(activeMs(S.active))})</button></div>`+viewCoach()+'<style>.chatbar{bottom:calc(16px + env(safe-area-inset-bottom))}</style>'; const c=$('#chatEnd'); if(c) c.scrollIntoView({block:'end'}); return; }
   if(S.active){ app.innerHTML=viewWorkout(); tick(); return; }
-  const v={hoy:viewHoy,plan:viewPlan,amigas:viewAmigas,coach:viewCoach,logros:viewLogros,datos:viewDatos,ajustes:viewAjustes}[ui.tab]();
+  const v={hoy:viewHoy,plan:viewPlan,amigas:viewAmigas,coach:viewCoach,logros:viewLogros,datos:viewDatos,ajustes:viewAjustes,ciencia:viewCiencia}[ui.tab]();
   app.innerHTML = v + nav();
   if(!S.guideSeen && !ui.guideShown && ui.tab==='hoy'){ ui.guideShown=true; setTimeout(()=>{ if(!$('.ov')&&!S.active) guideModal(0); },900); }
   if(ui.tab==='coach'){ const c=$('#chatEnd'); if(c) c.scrollIntoView({block:'end'}); }
@@ -592,10 +599,10 @@ function render(){
 }
 function nav(){
   const b=(id,ic,l)=>`<button class="${ui.tab===id?'on':''}" data-a="tab" data-v="${id}"><span class="ic">${ic}</span>${l}</button>`;
-  const n=socialBadge(), yo=['logros','datos','ajustes'].includes(ui.tab);
+  const n=socialBadge(), yo=['logros','datos','ajustes','ciencia'].includes(ui.tab);
   return `<nav class="bottom">${b('hoy',ic('home'),'Hoy')}${b('plan',ic('calendar'),'Plan')}<button class="${ui.tab==='amigas'?'on':''}" data-a="tab" data-v="amigas" style="position:relative"><span class="ic">${ic('users')}</span>Feed${n?`<span style="position:absolute;top:0;right:22%;background:var(--accent);color:#fff;border-radius:99px;font-size:10px;min-width:18px;height:18px;line-height:18px;padding:0 4px">${n}</span>`:''}</button>${b('coach',ic('chat'),'Coach')}<button class="${yo?'on':''}" data-a="tab" data-v="${ui.yoTab||'logros'}"><span class="ic">${ic('user')}</span>Yo</button></nav>`;
 }
-function header(title, sub){ const yo=['logros','datos','ajustes'].includes(ui.tab); return `<div class="top"><div><h1>${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div><div class="chip-xp">${USER?`<span id="syncDot" title="Nube">${syncIcon()}</span> `:''}${ic('bolt','width:14px;height:14px;color:var(--accent)')} ${S.xp} XP</div></div>${yo?`<div class="seg" style="margin-bottom:14px"><button class="${ui.tab==='logros'?'on':''}" data-a="tab" data-v="logros">🏆 Logros</button><button class="${ui.tab==='datos'?'on':''}" data-a="tab" data-v="datos">📈 Progreso</button><button class="${ui.tab==='ajustes'?'on':''}" data-a="tab" data-v="ajustes">⚙️ Ajustes</button></div>`:''}`; }
+function header(title, sub){ const yo=['logros','datos','ajustes','ciencia'].includes(ui.tab); return `<div class="top"><div><h1>${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div><div class="chip-xp">${USER?`<span id="syncDot" title="Nube">${syncIcon()}</span> `:''}${ic('bolt','width:14px;height:14px;color:var(--accent)')} ${S.xp} XP</div></div>${yo?`<div class="seg" style="margin-bottom:14px"><button class="${ui.tab==='logros'?'on':''}" data-a="tab" data-v="logros">Logros</button><button class="${ui.tab==='datos'?'on':''}" data-a="tab" data-v="datos">Progreso</button><button class="${ui.tab==='ciencia'?'on':''}" data-a="tab" data-v="ciencia">Ciencia</button><button class="${ui.tab==='ajustes'?'on':''}" data-a="tab" data-v="ajustes">Ajustes</button></div>`:''}`; }
 
 /* ---------- Check-in de energía ---------- */
 function checkin(day, o={}){ ui.ci={day, sym:[], step:1, o}; ciRender(); }
@@ -761,7 +768,7 @@ function postHtml(p){
   const w=who(p.user_id), d=p.data||{}; let body='';
   const img=d.img&&(ui.soc.imgs||{})[d.img];
   const extra=`${p.text&&p.kind!=='answer'?`<div class="mt" style="font-size:16px;white-space:pre-wrap">${esc(p.text)}</div>`:''}${img?`<img src="${img}" alt="Foto de ${esc(w.name)}" loading="lazy" style="width:100%;border-radius:18px;margin-top:10px;display:block">`:''}`;
-  if(p.kind==='workout') body=`<b>${esc(w.name)}</b>${fb(w)} ${w.me?'has':'ha'} entrenado${extra}<div class="row mt" style="gap:6px;flex-wrap:wrap"><span class="pill pk">${esc(d.title||'Entreno')}</span>${d.min?`<span class="pill">${d.min} min</span>`:''}${d.sets?`<span class="pill">${d.sets} series</span>`:''}${d.prs?`<span class="pill mn">🏆 ${d.prs} récord${d.prs>1?'s':''}</span>`:''}</div>`;
+  if(p.kind==='workout') body=`<b>${esc(w.name)}</b>${fb(w)} ${w.me?'has':'ha'} ${d.run?'corrido':'entrenado'}${extra}<div class="row mt" style="gap:6px;flex-wrap:wrap"><span class="pill pk">${esc(d.title||'Entreno')}</span>${d.min?`<span class="pill">${d.min} min</span>`:''}${d.km?`<span class="pill">${String(d.km).replace('.',',')} km</span>`:''}${d.sets?`<span class="pill">${d.sets} series</span>`:''}${d.prs?`<span class="pill mn">🏆 ${d.prs} récord${d.prs>1?'s':''}</span>`:''}</div>`;
   else if(p.kind==='post') body=`<b>${esc(w.name)}</b>${fb(w)}${extra}`;
   else if(p.kind==='badge'){ const b=BADGES.find(x=>x.id===d.id)||{e:'🏅',t:'una insignia'}; body=`${b.e} <b>${esc(w.name)}</b>${fb(w)} ${w.me?'has':'ha'} conseguido la insignia <b>${b.t}</b>`; }
   else if(p.kind==='road'){ const r=ROAD.find(x=>x.id===d.id)||{e:'',t:'un paso'}; body= d.id==='r8'?`👑 <b>¡${esc(w.name.toUpperCase())} ${w.me?'HAS':'HA'} HECHO SU PRIMERA DOMINADA!</b>`:`${r.e} <b>${esc(w.name)}</b>${fb(w)} ${w.me?'avanzas':'avanza'} hacia la dominada: <b>${r.t}</b>`; }
@@ -811,7 +818,7 @@ function viewAmigas(){
 function composer(wo){
   ui.comp={wo:wo||null, img:null};
   modal(`${wo?`<span class="big-emo">📣</span><h2 class="center">¡A presumir!</h2>`:`<h2>Nueva publicación</h2>`}
-    ${wo?`<div class="row mt" style="gap:6px;flex-wrap:wrap;justify-content:center"><span class="pill pk">🏋️‍♀️ ${esc(wo.title)}</span><span class="pill">⏱️ ${wo.min} min</span><span class="pill">✅ ${wo.sets} series</span>${wo.prs?`<span class="pill mn">🏆 ${wo.prs}</span>`:''}</div>`:''}
+    ${wo?`<div class="row mt" style="gap:6px;flex-wrap:wrap;justify-content:center"><span class="pill pk">${esc(wo.title)}</span><span class="pill">${wo.min} min</span>${wo.km?`<span class="pill">${String(wo.km).replace('.',',')} km</span>`:''}${wo.sets?`<span class="pill">${wo.sets} series</span>`:''}${wo.prs?`<span class="pill mn">🏆 ${wo.prs}</span>`:''}</div>`:''}
     <textarea class="field mt2" id="compText" rows="3" maxlength="500" placeholder="${wo?'¿Cómo te has sentido? (ej: ¡hoy me he colgado 30 s! 🙌)':'Escribe algo para tus colleagues…'}" style="resize:none;font-family:inherit"></textarea>
     <div id="compImg" class="mt"></div>
     <button class="btn ghost mt" data-a="compPhoto">${ic('camera')} Añadir foto</button>
@@ -1040,6 +1047,7 @@ function viewHoy(){
   if(restToday && !doneToday) main=`<div class="card hero"><span class="big-emo">💤</span><h2 class="center">Hoy descansas</h2><p class="muted center">Has escuchado a tu cuerpo, y eso también es entrenar 💖 Mañana más.</p><button class="btn white mt2" data-a="pickDay">Al final sí me apetece</button></div>`;
   else if(doneToday) main=`<div class="card hero"><span class="big-emo">🌟</span><h2 class="center">¡Entreno hecho hoy!</h2><p class="muted center">Descansa, hidrátate y siéntete orgullosa 💖</p>${pl?'':''}</div>`;
   else if(pl && pl.items.length) main=`<div class="card hero"><div class="tiny">HOY TOCA</div><h2 style="font-size:26px;margin:4px 0 2px">${esc(pl.title)}</h2><p class="muted">${pl.items.length} ejercicios · ~${Math.round(pl.items.reduce((a,i)=>a+i.sets,0)*2.5)} min</p><button class="btn white mt2" data-a="start" data-v="${today}">${ic('play')} Empezar entreno</button><button class="link center" style="display:block;margin:14px auto 0;color:#fff" data-a="meh">Hoy no me apetece</button></div>`;
+  else if(S.runPlan && S.runPlan.days.includes(today) && runNext()) main='';
   else main=`<div class="card hero"><span class="big-emo">💤</span><h2 class="center">Hoy toca descanso</h2><p class="muted center">Los músculos crecen descansando. ¡Tú tranqui!</p><button class="btn white mt2" data-a="pickDay">Quiero entrenar igualmente</button></div>`;
 
   const c=curChallenge(); let ch;
@@ -1049,6 +1057,8 @@ function viewHoy(){
   return `<div class="wrap">${header(`${hi}, ${esc(p.name)}!`, new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}))}
   ${cheerBanner()}
   ${main}
+  ${runTodayCard()}
+  ${raceCountdown()}
   ${cycleCard()}
   <div class="card" data-a="tab" data-v="logros" style="cursor:pointer">
     <div class="row between"><div class="tiny">CAMINO A LA DOMINADA</div><div class="pill pk">${roadDone}/${ROAD.length}</div></div>
@@ -1057,7 +1067,7 @@ function viewHoy(){
   </div>
   ${ch}
   <div class="card"><div class="row between"><div class="tiny">ESTA SEMANA</div><div class="pill">${ic('flame','width:14px;height:14px')} ${streak()} sem. seguidas</div></div>
-    <div class="week">${DAYS.map(d=>{ const day=ws+((d+6)%7)*864e5; const done=wk.some(w=>new Date(w.start).getDay()===d); const rs=!done&&S.rest&&S.rest[dayKey(day)]; const isT=d===today; return `<div class="wd ${done?'done':p.days.includes(d)?'plan':''} ${isT?'today':''}">${DL[d]}<div class="dot">${done?'✓':rs?'💤':''}</div></div>`; }).join('')}</div>
+    <div class="week">${DAYS.map(d=>{ const day=ws+((d+6)%7)*864e5; const done=wk.some(w=>new Date(w.start).getDay()===d)||(S.runs||[]).some(r=>r.date>=ws&&new Date(r.date).getDay()===d); const rs=!done&&S.rest&&S.rest[dayKey(day)]; const isT=d===today; return `<div class="wd ${done?'done':(p.days.includes(d)||(S.runPlan&&S.runPlan.days.includes(d)))?'plan':''} ${isT?'today':''}">${DL[d]}<div class="dot">${done?'✓':rs?'💤':''}</div></div>`; }).join('')}</div>
   </div>
   <button class="link center" style="display:flex;align-items:center;gap:6px;margin:8px auto 0;color:var(--ink-3)" data-a="guide">${ic('help','width:16px;height:16px')} ¿Cómo funciona GirlGym?</button>
   </div>`;
@@ -1065,6 +1075,7 @@ function viewHoy(){
 
 /* ---------- PLAN ---------- */
 function viewPlan(){
+  if(ui.planMode==='run') return viewRunning();
   const p=S.profile;
   const daysHtml=DAYS.filter(d=>p.days.includes(d)).map(d=>{
     const pl=S.plan[d]||{title:'Entreno',items:[]}, open=!!(ui.openDays||{})[d];
@@ -1080,7 +1091,7 @@ function viewPlan(){
         <div style="display:flex;flex-direction:column;gap:4px"><button class="x" data-a="planUp" data-d="${d}" data-i="${i}" aria-label="Subir">${ic('arrowUp')}</button><button class="x" data-a="planDel" data-d="${d}" data-i="${i}" aria-label="Quitar">${ic('x')}</button></div></div>`; }).join('')+`
       <button class="btn ghost mt" data-a="addEx" data-v="${d}">${ic('plus')} Añadir ejercicio</button>`}
     </div>`;}).join('');
-  return `<div class="wrap">${header('Mi plan','Toca un día para activarlo o quitarlo')+`<p class="tiny" style="margin:-6px 2px 10px">Con ${p.days.length} día${p.days.length>1?'s':''} tu semana es: <b>${(SPLITS[p.days.length]||[]).map(x=>tplById(x).title).join(' · ')}</b></p>`}
+  return `<div class="wrap">${header('Mi plan','Toca un día para activarlo o quitarlo')+planSeg()+`<p class="tiny" style="margin:-6px 2px 10px">Con ${p.days.length} día${p.days.length>1?'s':''} tu semana es: <b>${(SPLITS[p.days.length]||[]).map(x=>tplById(x).title).join(' · ')}</b></p>`}
     <div class="card"><div class="days">${DAYS.map(x=>`<button class="day ${p.days.includes(x)?'on':''}" data-a="toggleDay" data-v="${x}">${DL[x]}</button>`).join('')}</div></div>
     ${daysHtml || '<div class="card soft center muted">Elige al menos un día arriba ☝️</div>'}
     <div class="card"><h3>Mis ejercicios</h3><p class="muted">Añade los de tu tabla del gimnasio.</p>
@@ -1332,7 +1343,7 @@ function pickPhoto(){
    ACCIONES
    ========================================================= */
 const A = {
-  tab:el=>{ ui.tab=el.dataset.v; if(['logros','datos','ajustes'].includes(ui.tab)) ui.yoTab=ui.tab; if(ui.tab==='amigas') loadSocial(); if(ui.tab==='coach') loadAiStatus(); render(); scrollTo(0,0); },
+  tab:el=>{ ui.tab=el.dataset.v; if(['logros','datos','ajustes','ciencia'].includes(ui.tab)) ui.yoTab=ui.tab; if(ui.tab==='amigas') loadSocial(); if(ui.tab==='coach') loadAiStatus(); render(); scrollTo(0,0); },
   authMode:el=>{ const f=$('#authForm'); if(f){ const d=new FormData(f); ui.auth.email=String(d.get('email')||ui.auth.email); if(d.has('name')) ui.auth.name=String(d.get('name')); } ui.auth.mode=el.dataset.v; ui.auth.err=''; ui.auth.msg=''; render(); },
   authShow:el=>{ const i=$('#pwIn'); if(!i) return; const show=i.type==='password'; i.type=show?'text':'password';  },
   localMode:()=>{ try{ localStorage.setItem('glowfit-localmode','1'); }catch(e){} enterLocal(); },
@@ -1535,6 +1546,396 @@ document.addEventListener('submit', async e=>{
 });
 document.addEventListener('change', e=>{ if(e.target.dataset.in==='chartEx'){ ui.chartEx=e.target.value; render(); } });
 document.addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.id==='onbName') A.onbNext(); });
+
+/* =========================================================
+   RUNGIRL 🏃‍♀️ — Running por niveles, temporizador por voz,
+   planificador de carrera (calor, agua, geles) y sección Ciencia
+   ========================================================= */
+
+/* ---------- Estudios (todos con enlace a la fuente original) ---------- */
+const STUDY_CATS = {running:'Running', calor:'Calor', nutricion:'Nutrición', mujer:'Salud de la mujer', ciclo:'Ciclo', fuerza:'Fuerza'};
+const STUDIES = [
+  {c:'calor', t:'El calor ralentiza a todas, y más a quien va más despacio',
+   ref:'Ely, Cheuvront, Roberts y Montain (2007). Medicine & Science in Sports & Exercise 39(3):487–493.',
+   url:'https://experts.umn.edu/en/publications/impact-of-weather-on-marathon-running-performance/',
+   dice:'Analizaron años de resultados de siete maratones: los tiempos empeoran de forma progresiva cuando la temperatura ambiental (WBGT) sube de 5 a 25 °C, en mujeres y en hombres. Las corredoras y corredores más lentos son los que más rendimiento pierden.',
+   app:'El planificador de carrera calcula la sensación térmica con la humedad y te propone salir más despacio cuando aprieta el calor.'},
+  {c:'calor', t:'Tu cuerpo se puede adaptar al calor',
+   ref:'Périard, Racinais y Sawka (2015). Scandinavian Journal of Medicine & Science in Sports 25(S1):20–38.',
+   url:'https://pubmed.ncbi.nlm.nih.gov/25943654/',
+   dice:'Entrenar de forma repetida con calor mejora la regulación de la temperatura y el rendimiento aeróbico en calor. Aclimatarse en exterior da adaptaciones más parecidas a las de la carrera.',
+   app:'Si tu carrera va a ser bastante más calurosa que donde entrenas, te avisamos para que prepares tu cuerpo las semanas antes.'},
+  {c:'nutricion', t:'Hidratación a tu medida, no "bebe todo lo que puedas"',
+   ref:'Sawka y col. · Posición del American College of Sports Medicine (2007). Med Sci Sports Exerc 39(2):377–390.',
+   url:'https://pubmed.ncbi.nlm.nih.gov/17277604/',
+   dice:'Como cada persona suda una cantidad distinta y con distinta cantidad de sales, recomiendan un plan de hidratación personalizado: empezar bien hidratada y evitar tanto deshidratarse como beber de más.',
+   app:'Te damos un rango orientativo y te enseñamos a conocer tu sudoración pesándote antes y después de las tiradas largas.'},
+  {c:'nutricion', t:'Beber de más también es un peligro',
+   ref:'Almond y col. (2005). New England Journal of Medicine 352:1550–1556.',
+   url:'https://pubmed.ncbi.nlm.nih.gov/15829535/',
+   dice:'El 13 % de quienes acabaron el Maratón de Boston 2002 tenía el sodio en sangre bajo (hiponatremia). Lo que más se asociaba: ganar peso durante la carrera (beber más de lo que se suda), tardar más de 4 horas y un peso corporal extremo.',
+   app:'Nuestro consejo es beber según la sed y no ganar peso durante la carrera. En pruebas largas, mejor con sales.'},
+  {c:'nutricion', t:'Cuántos hidratos tomar mientras corres',
+   ref:'Thomas, Erdman y Burke (2016). Posición conjunta Academy of Nutrition and Dietetics, Dietitians of Canada y ACSM.',
+   url:'https://scholars.uky.edu/en/publications/position-of-the-academy-of-nutrition-and-dietetics-dietitians-of-/',
+   dice:'En esfuerzos largos, recomiendan tomar alrededor de 30–60 g de hidratos de carbono por hora para mantener la energía.',
+   app:'El planificador te calcula cuántos geles (o equivalentes) llevar según lo que vas a tardar.'},
+  {c:'nutricion', t:'Más tiempo corriendo, más combustible',
+   ref:'Jeukendrup (2014). Sports Medicine 44(S1):S25–S33.',
+   url:'https://pubmed.ncbi.nlm.nih.gov/24791914/',
+   dice:'Propone pautas según la duración: en esfuerzos de ~1 h basta con poco (incluso enjuagarse la boca con bebida azucarada); en 2–3 h, hasta ~60 g/h; en pruebas muy largas, ~90 g/h usando mezclas de glucosa y fructosa. La recomendación no depende del peso corporal.',
+   app:'Por eso en la media y la maratón subimos la cantidad, y te pedimos probar los geles en los entrenos largos.'},
+  {c:'mujer', t:'La nutrición deportiva se ha estudiado sobre todo en hombres',
+   ref:'Wohlgemuth y col. (2021). Journal of the International Society of Sports Nutrition 18:27.',
+   url:'https://pubmed.ncbi.nlm.nih.gov/33794937/',
+   dice:'Muchas recomendaciones vienen de estudios con hombres. Hay diferencias en cómo usamos la energía, la regulación de la temperatura, la fatiga y la recuperación, y las necesidades pueden cambiar a lo largo del ciclo.',
+   app:'Los consejos de GirlGym están pensados para mujeres y nunca te proponemos comer menos para entrenar más.'},
+  {c:'mujer', t:'Comer poco para lo que entrenas pasa factura',
+   ref:'Mountjoy y col. · Consenso del Comité Olímpico Internacional sobre REDs (2023). British Journal of Sports Medicine 57(17):1073–1098.',
+   url:'https://pubmed.ncbi.nlm.nih.gov/37752011/',
+   dice:'Si durante tiempo comes menos energía de la que gastas, puede afectar a la regla, los huesos, el rendimiento y la salud. A menudo pasa desapercibido, y la forma más eficaz de solucionarlo es comer más.',
+   app:'Si se te retira la regla o estás siempre agotada, te recomendamos consultarlo con un profesional. Aquí nunca contamos calorías para "quemarlas".'},
+  {c:'mujer', t:'Huesos fuertes: los riesgos se suman',
+   ref:'Barrack y col. (2014). American Journal of Sports Medicine · Estudio prospectivo multicentro.',
+   url:'https://pure.psu.edu/en/publications/higher-incidence-of-bone-stress-injuries-with-increasing-female-a/',
+   dice:'En chicas y mujeres activas, cuantos más factores de riesgo se juntan (comer poco para lo que entrenas, alteraciones de la regla, baja densidad ósea), más lesiones óseas por estrés aparecen.',
+   app:'Combinamos running con fuerza y te animamos a comer suficiente y vigilar tu regla.'},
+  {c:'mujer', t:'El hierro importa (y la regla cuenta)',
+   ref:'Revisión "Iron status and the female athlete" (2012). Indexada en PubMed.',
+   url:'https://pubmed.ncbi.nlm.nih.gov/22572041/',
+   dice:'Las deportistas tienen más riesgo de tener poco hierro, por la menstruación y por el propio ejercicio de resistencia. El déficit de hierro puede notarse como cansancio y peor rendimiento.',
+   app:'Si te notas muy cansada sin motivo, te sugerimos pedir una analítica con ferritina.'},
+  {c:'ciclo', t:'El ciclo afecta poco y distinto a cada una',
+   ref:'McNulty, Elliott-Sale y col. (2020). Sports Medicine 50(10):1813–1827.',
+   url:'https://pubmed.ncbi.nlm.nih.gov/32661839/',
+   dice:'Revisaron 78 estudios: el rendimiento puede bajar muy poco en los primeros días del ciclo, pero el efecto es trivial y la evidencia es de baja calidad. Concluyen que no hay base para reglas generales y recomiendan un enfoque personal.',
+   app:'Por eso GirlGym registra tu ciclo y tu energía y te propone el modo suave cuando lo necesitas, sin imponer nada por fase.'},
+  {c:'running', t:'Sube el volumen poco a poco',
+   ref:'Nielsen y col. (2014). Journal of Orthopaedic & Sports Physical Therapy 44(10):739–747.',
+   url:'https://vbn.aau.dk/da/publications/excessive-progression-in-weekly-running-distance-and-risk-of-runn',
+   dice:'En 874 personas que empezaban a correr, quienes subían más de un 30 % su distancia semanal en dos semanas tenían más lesiones relacionadas con la distancia que quienes subían menos de un 10 %. Es un estudio observacional y otras revisiones dicen que la famosa "regla del 10 %" no está demostrada, pero progresar con calma es prudente.',
+   app:'Nuestros planes avanzan por completar sesiones (no por fechas) e incluyen semanas de descarga.'},
+  {c:'fuerza', t:'La fuerza es tu mejor seguro contra lesiones',
+   ref:'Lauersen, Bertelsen y Andersen (2014). British Journal of Sports Medicine 48(11):871–877.',
+   url:'https://pubmed.ncbi.nlm.nih.gov/24100287/',
+   dice:'En ensayos controlados, los programas de fuerza redujeron las lesiones deportivas a menos de un tercio y casi a la mitad las lesiones por sobrecarga. Los estiramientos, en cambio, no mostraron efecto preventivo.',
+   app:'El plan de running recomienda 2 días de fuerza a la semana con tus entrenos de GirlGym.'},
+  {c:'mujer', t:'Un buen sujetador también es equipamiento',
+   ref:'Brown, White, Brasher y Scurr (2014). British Journal of Sports Medicine 48(4):320–325.',
+   url:'https://pubmed.ncbi.nlm.nih.gov/23603819/',
+   dice:'Una de cada tres corredoras del Maratón de Londres tenía dolor de pecho, más frecuente con más talla. El 44 % no hacía nada para aliviarlo, y para más de 200 era tan fuerte que cambiaba su forma de entrenar.',
+   app:'Está en tu lista de carrera: un sujetador deportivo que ya hayas probado en tiradas largas.'},
+  {c:'mujer', t:'Escapes al correr: frecuentes y con solución',
+   ref:'Revisión sistemática y metaanálisis sobre incontinencia urinaria en deportistas (2018). Indexada en PubMed.',
+   url:'https://pubmed.ncbi.nlm.nih.gov/29552736/',
+   dice:'Alrededor de una de cada cuatro deportistas tiene pérdidas de orina, sobre todo en deportes de impacto. No es "normal que pase" aunque sea frecuente.',
+   app:'Si te pasa, una fisioterapeuta de suelo pélvico puede ayudarte mucho. No tienes que dejar de correr.'},
+];
+
+/* ---------- Planes de running ---------- */
+// Nivel 1: pares [correr, caminar] en minutos. Nivel 2 y 3: sesiones por tipo.
+const L1 = [
+  [[[1,1.5],[1,1.5],[1,1.5],[1,1.5],[1,1.5],[1,1.5],[1,1.5],[1,1.5]]],
+  [[[1.5,2],[1.5,2],[1.5,2],[1.5,2],[1.5,2],[1.5,2]]],
+  [[[1.5,1.5],[3,3],[1.5,1.5],[3,3]]],
+  [[[3,1.5],[5,2.5],[3,1.5],[5,0]]],
+  [[[5,3],[5,3],[5,0]], [[8,5],[8,0]], [[10,3],[10,0]]],
+  [[[5,3],[8,3],[5,0]], [[10,3],[10,0]], [[20,0]]],
+  [[[22,0]], [[22,0]], [[25,0]]],
+  [[[25,0]], [[25,0]], [[28,0]]],
+  [[[28,0]], [[30,0]], [[30,0]]],
+];
+const rE=m=>({k:'easy',m}), rI=(n,a,b)=>({k:'int',n,a,b}), rT=m=>({k:'tempo',m}), rL=m=>({k:'long',m}), rR=km=>({k:'race',km});
+const L2 = [
+  [rE(30), rI(6,1,2), rL(40)], [rE(35), rI(6,2,2), rL(45)], [rE(35), rT(10), rL(50)], [rE(30), rI(5,2,2), rL(45)],
+  [rE(40), rT(15), rL(55)], [rE(40), rI(5,3,2), rL(60)], [rE(40), rT(20), rL(65)], [rE(30), rI(4,2,2), rR(10)],
+];
+const L3 = [
+  [rE(40), rI(6,3,2), rE(35), rL(70)], [rE(40), rT(15), rE(40), rL(75)], [rE(45), rI(5,4,2), rE(40), rL(85)], [rE(35), rT(12), rE(35), rL(70)],
+  [rE(45), rI(6,4,2), rE(40), rL(95)], [rE(45), rT(20), rE(45), rL(100)], [rE(50), rI(5,5,2), rE(40), rL(110)], [rE(40), rT(15), rE(35), rL(90)],
+  [rE(50), rI(4,8,3), rE(45), rL(120)], [rE(50), rT(25), rE(45), rL(130)], [rE(45), rI(5,4,2), rE(40), rL(100)], [rE(35), rI(4,2,2), rE(25), rR(21.1)],
+];
+const RUN_LEVELS = {
+  l1:{n:'Nivel 1 · Empiezo a correr', short:'Empiezo a correr', goal:'Correr 30 minutos seguidos (≈ 5 km)', who:'Para empezar desde cero, alternando correr y caminar.', per:3, weeks:L1.length, badge:'run_l1'},
+  l2:{n:'Nivel 2 · Mis primeros 10 km', short:'10 km', goal:'Correr 10 km', who:'Si ya corres 30 minutos seguidos.', per:3, weeks:L2.length, badge:'run_l2'},
+  l3:{n:'Nivel 3 · Media maratón', short:'Media maratón', goal:'Correr 21,1 km', who:'Si ya corres 10 km con comodidad.', per:4, weeks:L3.length, badge:'run_l3'},
+};
+function runSessions(level){
+  if(level==='l1'){ const out=[]; L1.forEach((wk,wi)=>{ for(let s=0;s<3;s++) out.push({week:wi+1, k:'rw', pairs:wk[Math.min(s,wk.length-1)]}); }); return out; }
+  const src=level==='l2'?L2:L3, out=[]; src.forEach((wk,wi)=>wk.forEach(ss=>out.push({week:wi+1, ...ss}))); return out;
+}
+function runSegments(ss){
+  const seg=(k,m)=>({k, s:Math.round(m*60)}), out=[];
+  if(ss.k==='rw'){ out.push(seg('warm',5)); ss.pairs.forEach(([r,w])=>{ out.push(seg('run',r)); if(w) out.push(seg('walk',w)); }); out.push(seg('cool',5)); }
+  else if(ss.k==='easy'||ss.k==='long'){ out.push(seg('warm',5)); out.push(seg('easy',ss.m-5)); }
+  else if(ss.k==='int'){ out.push(seg('warm',10)); for(let i=0;i<ss.n;i++){ out.push(seg('fast',ss.a)); out.push(seg('jog',ss.b)); } out.push(seg('cool',5)); }
+  else if(ss.k==='tempo'){ out.push(seg('warm',10)); out.push(seg('tempo',ss.m)); out.push(seg('cool',10)); }
+  else if(ss.k==='race'){ out.push({k:'race', s:0}); }
+  return out;
+}
+const SEG = {warm:['Calienta','Camina rápido o trota muy suave'], run:['¡Corre!','Ritmo en el que puedas hablar'], walk:['Camina','Recupera, respira hondo'],
+  cool:['Enfría','Camina suave y relaja'], easy:['Trote suave','Ritmo conversacional'], fast:['¡Rápido!','Fuerte pero controlado'], jog:['Recupera','Trota muy suave o camina'],
+  tempo:['Ritmo cómodo-duro','Puedes decir frases cortas, no conversar'], race:['¡Día de carrera!','Disfrútala. Sal tranquila']};
+const HARD = ['run','fast','tempo','race'];
+function runDesc(ss){
+  if(ss.k==='rw'){ const p=ss.pairs; if(p.length===1&&!p[0][1]) return `Corre ${p[0][0]} min seguidos`;
+    const same=p.every(x=>x[0]===p[0][0]&&x[1]===p[0][1]); return same?`${p.length} × (${fmtM(p[0][0])} corriendo + ${fmtM(p[0][1])} caminando)`:p.map(x=>`${fmtM(x[0])} corriendo${x[1]?' / '+fmtM(x[1])+' caminando':''}`).join(' · '); }
+  if(ss.k==='easy') return `Rodaje suave de ${ss.m} min`;
+  if(ss.k==='long') return `Tirada larga de ${ss.m} min, muy suave`;
+  if(ss.k==='int') return `Series: ${ss.n} × (${ss.a} min rápido + ${ss.b} min suave)`;
+  if(ss.k==='tempo') return `${ss.m} min a ritmo cómodo-duro`;
+  if(ss.k==='race') return `¡Carrera de ${String(ss.km).replace('.',',')} km!`;
+}
+const fmtM = m => m%1? `${Math.floor(m)} min ${Math.round(m%1*60)} s` : `${m} min`;
+const runTotalMin = ss => Math.round(runSegments(ss).reduce((a,x)=>a+x.s,0)/60);
+const rp = () => S.runPlan || null;
+function runNext(){ const p=rp(); if(!p) return null; const ss=runSessions(p.level); const i=ss.findIndex((_,k)=>!p.done[k]); return i<0?null:{i, ss:ss[i], total:ss.length}; }
+const runsToday = () => (S.runs||[]).filter(r=>new Date(r.date).toDateString()===new Date().toDateString());
+
+/* ---------- Carrera: calor, agua y geles ---------- */
+function heatIndexC(tc, rh){
+  const T=tc*9/5+32; let HI=0.5*(T+61+((T-68)*1.2)+(rh*0.094));
+  if((HI+T)/2>=80){ HI=-42.379+2.04901523*T+10.14333127*rh-.22475541*T*rh-.00683783*T*T-.05481717*rh*rh+.00122874*T*T*rh+.00085282*T*rh*rh-.00000199*T*T*rh*rh;
+    if(rh<13&&T>=80&&T<=112) HI-=((13-rh)/4)*Math.sqrt((17-Math.abs(T-95))/17);
+    if(rh>85&&T>=80&&T<=87) HI+=((rh-85)/10)*((87-T)/5); }
+  return Math.round((HI-32)*5/9);
+}
+function racePlan(r){
+  const out={}, hi=(r.temp!=null&&r.hum!=null)?heatIndexC(+r.temp,+r.hum):null, h=(+r.timeMin||0)/60;
+  out.hi=hi;
+  if(hi===null){ out.level=null; }
+  else if(hi<15){ out.level={c:'ok', t:'Condiciones ideales', pace:'Tu ritmo normal', tip:'Temperatura muy buena para correr.'}; }
+  else if(hi<20){ out.level={c:'ok', t:'Algo templado', pace:'Entre un 1 y un 2 % más lento', tip:'Bebe a sorbos desde el principio.'}; }
+  else if(hi<25){ out.level={c:'warn', t:'Calor moderado', pace:'Entre un 3 y un 5 % más lento', tip:'Sal más despacio y guarda fuerzas para la segunda mitad.'}; }
+  else if(hi<30){ out.level={c:'warn', t:'Calor', pace:'Entre un 5 y un 8 % más lento', tip:'Olvida la marca: el objetivo es llegar bien. Refréscate en cada avituallamiento.'}; }
+  else if(hi<35){ out.level={c:'err', t:'Calor alto', pace:'Un 8–12 % más lento o más', tip:'Corre por sensaciones, camina en los avituallamientos y para si te mareas o dejas de sudar.'}; }
+  else { out.level={c:'err', t:'Calor peligroso', pace:'Mejor no buscar marca', tip:'Valora seriamente no correrla o hacerla como un paseo. Tu salud va primero.'}; }
+  if(out.level && h>2) out.level.tip+=' Cuanto más tiempo vas a estar en carrera, más te afecta el calor.';
+  out.acclim = (r.temp!=null && r.trainTemp!=null && +r.temp - +r.trainTemp >= 8) ? +r.temp - +r.trainTemp : 0;
+  // Hidratos durante la carrera
+  let g=[0,0];
+  if(h<1) g=[0,0]; else if(h<2) g=[30,60]; else if(h<3) g=[45,60]; else g=[60,90];
+  out.carbs=g; out.gels = g[1]? [Math.max(1,Math.round(g[0]*h/25)), Math.max(1,Math.round(g[1]*h/25))] : [0,0];
+  out.firstGel = h>=1 ? (h<1.5?'hacia el minuto 30–40':'hacia el minuto 30–45, y luego cada 30–40 min') : null;
+  // Agua
+  const hot = hi!==null && hi>=20;
+  out.water = h<0.75 ? 'Para menos de 45 min normalmente no necesitas beber durante la carrera si sales bien hidratada.' :
+    `Bebe según la sed. Como referencia general, muchas corredoras necesitan unos 400–800 ml por hora${hot?'; con este calor, más cerca de la parte alta':''}. No bebas tanto como para ganar peso.`;
+  out.salt = h>=2 || hot;
+  // Carga de hidratos antes
+  const w=+r.weight||0;
+  out.load = h>=1.5 ? (w? `Los 2 días anteriores, come muchos hidratos: unos ${Math.round(w*10)}–${Math.round(w*12)} g al día (10–12 g por kg), repartidos en todas las comidas.` : 'Los 2 días anteriores, prioriza los hidratos en todas las comidas (arroz, pasta, pan, patata, fruta). Si pones tu peso te calculamos la cantidad.') : null;
+  out.breakfast = w ? `Desayuna 2–3 horas antes algo rico en hidratos que ya conozcas: unos ${Math.round(w*1)}–${Math.round(w*2)} g de hidratos (1–2 g por kg).` : 'Desayuna 2–3 horas antes algo rico en hidratos que ya hayas probado (pan, avena, plátano…).';
+  return out;
+}
+function viewRacePlan(r){
+  const P=racePlan(r), col={ok:'var(--ok)', warn:'var(--warn)', err:'var(--err)'}, bg={ok:'var(--ok-t)', warn:'var(--warn-t)', err:'var(--err-t)'};
+  return `
+    ${P.level?`<div class="card" style="background:${bg[P.level.c]};border-color:transparent;box-shadow:none"><div class="tiny" style="color:${col[P.level.c]}">SENSACIÓN TÉRMICA ≈ ${P.hi} °C</div>
+      <h3 style="margin-top:4px;color:${col[P.level.c]}">${P.level.t}</h3><p class="muted mt" style="margin-top:6px"><b>Ritmo:</b> ${P.level.pace}. ${P.level.tip}</p>
+      <p class="tiny mt">Estimación orientativa basada en cómo el calor empeora los tiempos de maratón (Ely y col., 2007).</p></div>`:''}
+    ${P.acclim?`<div class="card" style="border-color:var(--accent-t2)"><h3>${ic('sparkle','width:16px;height:16px;color:var(--accent)')} Tu carrera será ${P.acclim} °C más calurosa que donde entrenas</h3>
+      <p class="muted">Es uno de los errores más comunes en carrera. Las 2 semanas antes, haz parte de los rodajes suaves en las horas de más calor (bien hidratada, sin pasarte) para que tu cuerpo se adapte. El día de la carrera, sal más despacio.</p></div>`:''}
+    <div class="card"><h3>${ic('bolt','width:16px;height:16px;color:var(--accent)')} Energía durante la carrera</h3>
+      ${P.carbs[1]?`<p class="muted">Toma <b>${P.carbs[0]}–${P.carbs[1]} g de hidratos por hora</b>: unos <b>${P.gels[0]===P.gels[1]?P.gels[0]:P.gels[0]+'–'+P.gels[1]} geles</b> de ~25 g (o el equivalente en bebida isotónica, gominolas o plátano). Empieza ${P.firstGel}.</p>
+      ${P.carbs[1]>60?'<p class="tiny mt">Por encima de 60 g/h, usa productos con glucosa + fructosa y entrena el estómago antes.</p>':''}`
+      :'<p class="muted">Para menos de una hora no necesitas geles. Basta con llegar bien comida.</p>'}
+      <p class="tiny mt">Prueba siempre los geles en tus tiradas largas. Nada nuevo el día de la carrera.</p></div>
+    <div class="card"><h3>${ic('heart','width:16px;height:16px;color:var(--accent)')} Agua y sales</h3><p class="muted">${P.water}</p>
+      ${P.salt?'<p class="muted mt">Usa bebida con electrolitos o sales, sobre todo si sudas mucho o te quedan marcas blancas de sal en la ropa.</p>':''}
+      <p class="tiny mt">Truco: pésate antes y después de una tirada larga. Cada kilo perdido es aproximadamente un litro de sudor que no repusiste.</p></div>
+    <div class="card"><h3>${ic('calendar','width:16px;height:16px;color:var(--accent)')} Antes de la carrera</h3>
+      ${P.load?`<p class="muted">${P.load}</p>`:''}<p class="muted ${P.load?'mt':''}">${P.breakfast}</p></div>
+    <div class="card"><h3>${ic('check','width:16px;height:16px;color:var(--accent)')} Lista para el día</h3>
+      <div class="muted" style="line-height:1.9">☐ Geles o hidratos probados · ☐ Sales/electrolitos · ☐ Gorra o visera · ☐ Gafas de sol · ☐ Crema solar · ☐ Vaselina antirozaduras · ☐ Sujetador deportivo ya probado · ☐ Zapatillas con kilómetros (no nuevas) · ☐ Plan de avituallamientos</div></div>
+    <p class="tiny center">Orientación general basada en estudios (ver Yo → Ciencia). No sustituye a una nutricionista o médica.</p>`;
+}
+function raceModal(){
+  const r=S.race||{}, v=(k,d='')=>r[k]!=null?r[k]:d;
+  modal(`<h2>Prepara tu carrera</h2><p class="muted">Calor, humedad, agua y geles: que no te pille por sorpresa.</p>
+    <form id="raceForm" class="mt2">
+      <input class="field" name="name" placeholder="Nombre de la carrera (opcional)" value="${esc(v('name'))}">
+      <div class="grid2 mt"><label class="tiny">FECHA<input class="field mt" type="date" name="date" value="${esc(v('date'))}" style="margin-top:6px"></label>
+        <label class="tiny">DISTANCIA<select class="field mt" name="km" style="margin-top:6px">${[5,10,21.1,42.2].map(k=>`<option value="${k}" ${+v('km',21.1)===k?'selected':''}>${String(k).replace('.',',')} km</option>`).join('')}</select></label></div>
+      <div class="grid2 mt"><label class="tiny">TIEMPO PREVISTO (min)<input class="field mt" name="timeMin" inputmode="numeric" placeholder="ej. 130" value="${esc(v('timeMin'))}" style="margin-top:6px"></label>
+        <label class="tiny">TU PESO (kg, opcional)<input class="field mt" name="weight" inputmode="decimal" placeholder="ej. 60" value="${esc(v('weight'))}" style="margin-top:6px"></label></div>
+      <div class="grid2 mt"><label class="tiny">TEMPERATURA DE CARRERA (°C)<input class="field mt" name="temp" inputmode="decimal" placeholder="ej. 24" value="${esc(v('temp'))}" style="margin-top:6px"></label>
+        <label class="tiny">HUMEDAD (%)<input class="field mt" name="hum" inputmode="numeric" placeholder="ej. 70" value="${esc(v('hum'))}" style="margin-top:6px"></label></div>
+      <label class="tiny mt" style="display:block;margin-top:12px">TEMPERATURA HABITUAL DONDE ENTRENAS (°C)<input class="field mt" name="trainTemp" inputmode="decimal" placeholder="ej. 10" value="${esc(v('trainTemp'))}" style="margin-top:6px"></label>
+      <p class="tiny mt">Consulta la previsión del tiempo de la ciudad de la carrera para la hora de salida.</p>
+      <button class="btn mt2" type="submit">Ver mi plan de carrera</button></form>
+    <div id="raceOut" class="mt2">${S.race&&S.race.timeMin?viewRacePlan(S.race):''}</div>`);
+}
+
+/* ---------- Vista Running (dentro de Plan) ---------- */
+function planSeg(){ return `<div class="seg" style="margin-bottom:14px"><button class="${ui.planMode!=='run'?'on':''}" data-a="planMode" data-v="gym">Gimnasio</button><button class="${ui.planMode==='run'?'on':''}" data-a="planMode" data-v="run">Running</button></div>`; }
+function viewRunning(){
+  const p=rp(), H=header('Running','RunGirl · a tu ritmo, con ciencia')+planSeg();
+  const raceCard = `<button class="card row" style="width:100%;text-align:left;gap:12px" data-a="raceOpen"><div class="emo" style="color:var(--accent)">${ic('sparkle')}</div><div class="grow"><div class="name">Prepara tu carrera</div><div class="tiny">Calor, humedad, agua, geles y comida antes de la carrera</div></div>${ic('down','transform:rotate(-90deg);color:var(--ink-3)')}</button>`;
+  if(!p) return `<div class="wrap">${H}
+    <p class="muted" style="margin:0 2px 12px">Elige tu nivel. Avanzas al completar sesiones, no por fechas: si una semana no puedes, no pasa nada.</p>
+    ${Object.entries(RUN_LEVELS).map(([id,L])=>`<button class="card" style="width:100%;text-align:left" data-a="runPick" data-v="${id}">
+      <div class="row between"><div class="tiny">${L.weeks} SEMANAS · ${L.per} DÍAS/SEM</div>${ic('down','transform:rotate(-90deg);color:var(--ink-3)')}</div>
+      <h2 style="margin-top:6px">${L.short}</h2><div class="name" style="color:var(--accent-d)">${L.goal}</div><p class="muted mt" style="margin-top:6px">${L.who}</p></button>`).join('')}
+    ${raceCard}
+    <div class="card soft"><div class="row"><div class="emo">${ic('book')}</div><div class="grow"><div class="name">Basado en estudios</div><div class="tiny">Progresión gradual, ritmo en el que puedas hablar y fuerza 2 días por semana.</div></div><button class="btn sm ghost" data-a="tab" data-v="ciencia">Ver</button></div></div>
+  </div>`;
+  const L=RUN_LEVELS[p.level], all=runSessions(p.level), nx=runNext(), doneN=Object.keys(p.done).length, open=ui.runWeek;
+  const weeks=[...new Set(all.map(x=>x.week))];
+  return `<div class="wrap">${H}
+    <div class="card hero"><div class="tiny">${esc(L.n).toUpperCase()}</div>
+      ${nx?`<h2 style="font-size:24px;margin:6px 0 2px">Semana ${nx.ss.week} · Sesión ${nx.i-all.findIndex(x=>x.week===nx.ss.week)+1}</h2><p class="muted">${runDesc(nx.ss)}${nx.ss.k!=='race'?` · ~${runTotalMin(nx.ss)} min`:''}</p>
+        <div class="bar mt2"><i style="width:${doneN/all.length*100}%"></i></div><div class="tiny mt">${doneN} de ${all.length} sesiones</div>
+        <button class="btn white mt2" data-a="runStart">${ic('play')} Empezar sesión</button>`
+      :`<h2 style="font-size:24px;margin:6px 0">¡Nivel completado!</h2><p class="muted">Has conseguido: ${L.goal}.</p>${p.level!=='l3'?`<button class="btn white mt2" data-a="runPick" data-v="${p.level==='l1'?'l2':'l3'}">Pasar al siguiente nivel</button>`:''}`}</div>
+    <div class="card"><div class="row between"><h3 style="margin:0">Tus días de running</h3><span class="tiny">${L.per} recomendados</span></div>
+      <div class="days mt">${DAYS.map(x=>`<button class="day ${p.days.includes(x)?'on':''}" data-a="runDay" data-v="${x}">${DL[x]}</button>`).join('')}</div>
+      <p class="tiny mt">Deja al menos un día de descanso entre sesiones. Añade 2 días de fuerza en Gimnasio.</p></div>
+    ${raceCard}
+    <div class="card"><h3>Todas las semanas</h3>${weeks.map(wk=>{ const ss=all.map((x,k)=>({x,k})).filter(o=>o.x.week===wk), dn=ss.filter(o=>p.done[o.k]).length;
+      return `<div class="item" style="display:block"><div class="row between" data-a="runWeek" data-v="${wk}" style="cursor:pointer"><div><div class="name">Semana ${wk}${wk===L.weeks?' · ¡Meta!':''}</div><div class="tiny">${dn}/${ss.length} hechas</div></div>
+        <div class="row" style="gap:4px">${ss.map(o=>`<span style="width:10px;height:10px;border-radius:50%;background:${p.done[o.k]?'var(--accent)':'var(--line-2)'}"></span>`).join('')}</div></div>
+        ${open===wk?ss.map((o,j)=>`<div class="muted" style="padding:6px 0 0 2px">${p.done[o.k]?'✓':'○'} Sesión ${j+1}: ${runDesc(o.x)}</div>`).join(''):''}</div>`; }).join('')}</div>
+    <div class="card soft"><div class="row"><div class="emo">${ic('heart')}</div><div class="grow"><div class="name">Pronto: Apple Salud</div><div class="tiny">Cuando GirlGym esté en la App Store, tus carreras se guardarán también en Salud.</div></div></div></div>
+    <button class="link" style="display:block;margin:10px auto;color:var(--ink-3)" data-a="runQuit">Cambiar de nivel</button>
+  </div>`;
+}
+
+/* ---------- Sesión de running en curso ---------- */
+const runElapsed = R => Date.now()-R.start-(R.pausedMs||0)-(R.pausedAt?Date.now()-R.pausedAt:0)+(R.skipMs||0);
+function runState(R){
+  const el=runElapsed(R); let acc=0;
+  for(let i=0;i<R.segs.length;i++){ const s=R.segs[i]; if(!s.s) return {i, seg:s, left:null, el}; if(el<acc+s.s*1000) return {i, seg:s, left:acc+s.s*1000-el, el}; acc+=s.s*1000; }
+  return {i:R.segs.length, seg:null, left:0, el, done:true};
+}
+function viewRunSession(){
+  const R=S.activeRun, st=runState(R), total=R.segs.reduce((a,s)=>a+s.s,0)*1000, nextSeg=R.segs[st.i+1], lab=st.seg?SEG[st.seg.k]:['¡Hecho!','Sesión completada'];
+  const hard=st.seg&&HARD.includes(st.seg.k);
+  return `<div style="min-height:100vh;background:${hard?'var(--accent)':'var(--plum)'};color:#fff;transition:background .4s;padding:calc(18px + env(safe-area-inset-top)) 18px 30px">
+    <div style="max-width:520px;margin:0 auto">
+    <div class="row between"><div class="tiny" style="color:rgba(255,255,255,.75)">${esc(R.title)}</div><div class="clock" id="runTotal" style="font-size:18px">${fmtT(st.el)}</div></div>
+    ${total?`<div class="bar mt" style="background:rgba(255,255,255,.2)"><i id="runBar" style="width:${Math.min(100,st.el/total*100)}%;background:#fff"></i></div>`:''}
+    <div class="center" style="margin-top:12vh">
+      <div class="f" id="runLabel" style="font-size:52px;line-height:1.05">${lab[0]}</div>
+      <div id="runSub" style="opacity:.85;margin-top:8px;font-weight:600">${lab[1]}</div>
+      <div class="clock" id="runLeft" style="font-size:72px;margin-top:22px">${st.left!==null?fmtT(st.left):fmtT(st.el)}</div>
+      <div id="runNext" class="tiny" style="color:rgba(255,255,255,.75);margin-top:8px">${nextSeg?'Después: '+SEG[nextSeg.k][0]+' · '+fmtT(nextSeg.s*1000):''}</div>
+    </div>
+    <div class="row" style="gap:10px;margin-top:12vh">
+      <button class="btn white" style="flex:1" data-a="runPause">${R.pausedAt?ic('play')+' Seguir':ic('pause')+' Pausa'}</button>
+      ${st.seg&&st.seg.s?`<button class="btn" style="flex:1;background:rgba(255,255,255,.16)" data-a="runSkip">Saltar tramo</button>`:''}
+    </div>
+    <button class="btn mt" style="background:rgba(0,0,0,.18)" data-a="runFinish">Terminar sesión</button>
+    <div class="row mt2" style="justify-content:center;gap:16px"><button class="link" style="color:#fff" data-a="runVoice">${S.runVoice===false?'Activar voz':'Silenciar voz'}</button><button class="link" style="color:rgba(255,255,255,.7)" data-a="runCancel">Cancelar</button></div>
+    <p class="tiny center mt" style="color:rgba(255,255,255,.65)">Mantén la pantalla encendida para escuchar los avisos.</p>
+    </div></div>`;
+}
+let runI=null, wakeLock=null, audioCtx=null;
+function say(t){ if(S.runVoice===false) return; try{ const u=new SpeechSynthesisUtterance(t); u.lang='es-ES'; u.rate=1.02; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
+function beep(){ try{ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)(); const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.frequency.value=880; g.gain.value=.12; o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+.18); }catch(e){} }
+async function keepAwake(on){ try{ if(on && 'wakeLock' in navigator){ wakeLock=await navigator.wakeLock.request('screen'); } else if(!on && wakeLock){ await wakeLock.release(); wakeLock=null; } }catch(e){} }
+function runTick(){
+  clearInterval(runI); runI=setInterval(()=>{
+    const R=S.activeRun; if(!R){ clearInterval(runI); return; }
+    const st=runState(R);
+    if(st.i!==ui.runSegI){ const first=ui.runSegI===undefined; ui.runSegI=st.i;
+      if(!first){ if(st.seg){ beep(); buzz(HARD.includes(st.seg.k)?[300,120,300]:[200]); say(SEG[st.seg.k][0].replace(/[¡!]/g,'')+(st.seg.s?'. '+Math.round(st.seg.s/60)+' minutos':'')); }
+        else { beep(); buzz([300,100,300,100,500]); say('¡Sesión completada! Súper buen trabajo'); } }
+      render(); return; }
+    if(st.left!==null && st.left<=3000 && st.left>2000 && ui.runCount!==st.i){ ui.runCount=st.i; buzz(60); }
+    const a=$('#runLeft'); if(a) a.textContent=st.left!==null?fmtT(st.left):fmtT(st.el);
+    const t=$('#runTotal'); if(t) t.textContent=fmtT(st.el);
+    const total=R.segs.reduce((x,s)=>x+s.s,0)*1000, b=$('#runBar'); if(b&&total) b.style.width=Math.min(100,st.el/total*100)+'%';
+    if(st.done && !ui.runDoneShown){ ui.runDoneShown=true; setTimeout(()=>A.runFinish(),1200); }
+  },250);
+}
+function startRun(){
+  const p=rp(), nx=runNext(); if(!nx) return;
+  const segs=runSegments(nx.ss), wkStart=runSessions(p.level).findIndex(x=>x.week===nx.ss.week);
+  S.activeRun={start:Date.now(), pausedMs:0, pausedAt:null, skipMs:0, idx:nx.i, level:p.level, segs, title:`${RUN_LEVELS[p.level].short} · Semana ${nx.ss.week} · Sesión ${nx.i-wkStart+1}`, desc:runDesc(nx.ss)};
+  ui.runSegI=undefined; ui.runDoneShown=false; save(); closeModal(); render(); scrollTo(0,0); keepAwake(true); beep(); say(SEG[segs[0].k][0].replace(/[¡!]/g,'')+(segs[0].s?'. '+Math.round(segs[0].s/60)+' minutos':''));
+}
+function finishRunModal(){
+  const R=S.activeRun; if(!R) return; if(!R.pausedAt){ R.pausedAt=Date.now(); }
+  const min=Math.max(1,Math.round(runElapsed(R)/60000));
+  modal(`<div class="big-emo">${ic('trophy','width:30px;height:30px;color:var(--accent)')}</div><h2 class="center">¡SÚPER BUEN TRABAJO!</h2><p class="muted center">${esc(R.title)} · ${min} min</p>
+    <form id="runForm" class="mt2"><label class="tiny">KILÓMETROS (opcional, del reloj o de Strava)<input class="field mt" name="km" inputmode="decimal" placeholder="ej. 4,2" style="margin-top:6px"></label>
+    <p class="tiny mt2">¿QUÉ TAL TE HA IDO?</p>
+    <div class="grid3 mt">${[['easy','Fácil'],['ok','Bien'],['hard','Dura']].map(x=>`<label class="opt" style="margin:0;justify-content:center;padding:12px 6px"><input type="radio" name="feel" value="${x[0]}" ${x[0]==='ok'?'checked':''} style="accent-color:var(--accent)"> ${x[1]}</label>`).join('')}</div>
+    <button class="btn mt2" type="submit">Guardar sesión</button></form>
+    <button class="link" style="display:block;margin:14px auto 0;color:var(--ink-3)" data-a="runResume">Seguir corriendo</button>`);
+}
+function saveRun(form){
+  const R=S.activeRun, f=new FormData(form), km=num(f.get('km'))||null, feel=f.get('feel')||'ok', p=rp();
+  if(R.pausedAt){ R.pausedMs+=(Date.now()-R.pausedAt); R.pausedAt=null; }
+  const min=Math.max(1,Math.round(runElapsed(R)/60000));
+  S.runs=S.runs||[]; S.runs.push({id:uid(), date:Date.now(), level:R.level, idx:R.idx, title:R.title, min, km, feel});
+  if(p && p.level===R.level) p.done[R.idx]=Date.now();
+  let xp=60, levelDone=false; addXP(xp);
+  if(p && runSessions(p.level).every((_,k)=>p.done[k])){ S.runLevelsDone=[...new Set([...(S.runLevelsDone||[]), p.level])]; addXP(300); levelDone=true; }
+  S.activeRun=null; clearInterval(runI); keepAwake(false); try{ speechSynthesis.cancel(); }catch(e){}
+  const res=sweep(true); ui.tab='plan'; ui.planMode='run'; render(); confetti(levelDone?90:50); buzz([60,40,60]);
+  ui.lastWo={title:R.title, min, km, run:true};
+  const items=[...(levelDone?[`🏅 ¡Nivel completado: <b>${RUN_LEVELS[R.level].goal}</b>! +300 XP`]:[]), ...res.b.map(b=>`${b.e} Insignia: <b>${b.t}</b>`)];
+  modal(`<div class="big-emo">${ic('check','width:30px;height:30px;color:var(--accent)')}</div><h2 class="center">Sesión guardada</h2>
+    <div class="grid3 mt2"><div class="stat center"><div class="v">${min}</div><div class="k">MINUTOS</div></div><div class="stat center"><div class="v">${km?String(km).replace('.',','):'—'}</div><div class="k">KM</div></div><div class="stat center"><div class="v">+${xp+(levelDone?300:0)}</div><div class="k">XP</div></div></div>
+    ${items.length?`<div class="card soft mt2">${items.map(i=>`<div style="padding:4px 0">${i}</div>`).join('')}</div>`:''}
+    ${SB&&USER?`<div class="card hero mt2 center" style="margin-bottom:0"><div class="name" style="font-size:17px">Anima a tus GirlGym colleagues</div><div class="tiny">Comparte tu carrera con una foto</div><button class="btn white mt" data-a="postWo">${ic('camera')} Publicar mi carrera</button></div><button class="link" style="display:block;margin:14px auto 0;color:var(--ink-3)" data-a="close">Ahora no</button>`:`<button class="btn mt2" data-a="close">Genial</button>`}`);
+}
+
+/* ---------- Tarjetas en Hoy ---------- */
+function runTodayCard(){
+  const p=rp(); if(!p || !p.days.includes(new Date().getDay())) return '';
+  const nx=runNext(); if(!nx) return '';
+  if(runsToday().length) return `<div class="card"><div class="row"><div class="emo" style="color:var(--accent)">${ic('check')}</div><div class="grow"><div class="name">Running hecho hoy</div><div class="tiny">¡Una sesión más hacia tu meta!</div></div></div></div>`;
+  return `<div class="card"><div class="tiny">HOY TOCA CORRER</div><h2 style="margin-top:4px">${esc(RUN_LEVELS[p.level].short)} · Semana ${nx.ss.week}</h2><p class="muted">${runDesc(nx.ss)}${nx.ss.k!=='race'?` · ~${runTotalMin(nx.ss)} min`:''}</p>
+    <button class="btn mt" data-a="runStart">${ic('play')} Empezar a correr</button></div>`;
+}
+function raceCountdown(){
+  const r=S.race; if(!r||!r.date) return ''; const d=Math.ceil((parseDay(r.date)-startDay(Date.now()))/864e5); if(d<0) return '';
+  return `<button class="card row" style="width:100%;text-align:left;gap:14px" data-a="raceOpen"><div style="text-align:center;min-width:54px"><div class="f" style="font-size:30px;line-height:1;color:var(--accent)">${d}</div><div class="tiny">${d===1?'DÍA':'DÍAS'}</div></div>
+    <div class="grow"><div class="name">${esc(r.name||'Tu carrera')} · ${String(r.km).replace('.',',')} km</div><div class="tiny">${d===0?'¡Es hoy! Disfrútala':'Toca para ver tu plan de calor, agua y geles'}</div></div></button>`;
+}
+
+/* ---------- Ciencia (Yo → Ciencia) ---------- */
+function viewCiencia(){
+  const f=ui.sciCat||'all', list=STUDIES.filter(s=>f==='all'||s.c===f);
+  return `<div class="wrap">${header('Ciencia','Lo que dicen los estudios, en fácil')}
+    <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:14px">${[['all','Todo'],...Object.entries(STUDY_CATS)].map(([k,l])=>`<button class="pill ${f===k?'pk':''}" style="padding:7px 12px;font-size:13px${f===k?';outline:1.5px solid var(--accent)':''}" data-a="sciCat" data-v="${k}">${l}</button>`).join('')}</div>
+    ${list.map(s=>`<div class="card"><div class="tiny">${STUDY_CATS[s.c].toUpperCase()}</div><h2 style="font-size:19px;margin-top:6px">${s.t}</h2>
+      <p class="muted mt" style="margin-top:8px">${s.dice}</p>
+      <div class="hint up" style="margin-top:12px"><b>En GirlGym:</b> ${s.app}</div>
+      <p class="tiny mt" style="font-weight:600">${s.ref}</p><a class="link" href="${s.url}" target="_blank" rel="noopener" style="font-size:13px">Ver estudio ↗</a></div>`).join('')}
+    <p class="tiny center">Resúmenes divulgativos. Ante cualquier problema de salud, consulta a una profesional.</p></div>`;
+}
+
+/* ---------- Acciones ---------- */
+Object.assign(A, {
+  planMode:el=>{ ui.planMode=el.dataset.v; render(); scrollTo(0,0); },
+  runPick:el=>{ const lv=el.dataset.v, L=RUN_LEVELS[lv];
+    if(S.runPlan && S.runPlan.level!==lv && Object.keys(S.runPlan.done).length && !confirm(`¿Empezar "${L.short}"? Tu progreso del nivel actual se guarda en tu historial.`)) return;
+    const def={3:[2,4,0],4:[2,4,6,0]}[L.per]; S.runPlan={level:lv, start:Date.now(), days:(S.runPlan&&S.runPlan.days&&S.runPlan.days.length>=L.per-1)?S.runPlan.days:def, done:{}};
+    save(); render(); scrollTo(0,0); toast(`${L.short}: ¡a por ello!`); },
+  runQuit:()=>{ if(!confirm('¿Cambiar de nivel? Tu progreso de este nivel se pierde (tus carreras quedan guardadas).')) return; S.runPlan=null; save(); render(); },
+  runDay:el=>{ const d=+el.dataset.v, p=S.runPlan; p.days=p.days.includes(d)?p.days.filter(x=>x!==d):[...p.days,d]; save(); render(); },
+  runWeek:el=>{ const w=+el.dataset.v; ui.runWeek=ui.runWeek===w?null:w; render(); },
+  runStart:()=>startRun(),
+  runPause:()=>{ const R=S.activeRun; if(R.pausedAt){ R.pausedMs+=Date.now()-R.pausedAt; R.pausedAt=null; say('Seguimos'); } else { R.pausedAt=Date.now(); try{ speechSynthesis.cancel(); }catch(e){} } save(); render(); },
+  runSkip:()=>{ const R=S.activeRun, st=runState(R); if(st.left) R.skipMs+=st.left; save(); },
+  runFinish:()=>finishRunModal(),
+  runResume:()=>{ const R=S.activeRun; if(R&&R.pausedAt){ R.pausedMs+=Date.now()-R.pausedAt; R.pausedAt=null; } ui.runDoneShown=runState(R).done; closeModal(); save(); render(); },
+  runCancel:()=>{ if(!confirm('¿Cancelar la sesión? No se guardará.')) return; S.activeRun=null; clearInterval(runI); keepAwake(false); try{ speechSynthesis.cancel(); }catch(e){} save(); render(); },
+  runVoice:()=>{ S.runVoice=S.runVoice===false; save(); render(); if(S.runVoice!==false) say('Voz activada'); },
+  raceOpen:()=>raceModal(),
+  sciCat:el=>{ ui.sciCat=el.dataset.v; render(); },
+});
+document.addEventListener('submit', e=>{
+  if(e.target.id==='raceForm'){ e.preventDefault(); const f=new FormData(e.target), r={};
+    for(const k of ['name','date','km','timeMin','weight','temp','hum','trainTemp']){ const v=String(f.get(k)||'').trim().replace(',','.'); r[k]= v===''?null:(['name','date'].includes(k)?v:num(v)); }
+    if(!r.timeMin){ toast('Pon cuánto crees que vas a tardar (en minutos)'); return; }
+    S.race=r; save(); const o=$('#raceOut'); if(o){ o.innerHTML=viewRacePlan(r); o.scrollIntoView({behavior:'smooth'}); } }
+  if(e.target.id==='runForm'){ e.preventDefault(); saveRun(e.target); }
+});
 
 /* ---------- arranque ---------- */
 function boot(){
